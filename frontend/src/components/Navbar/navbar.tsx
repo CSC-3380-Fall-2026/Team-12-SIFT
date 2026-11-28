@@ -1,7 +1,7 @@
 
 
 import { Link } from "react-router-dom";
-import "./NewNav.css";
+import "./navbar.css";
 import {useState} from "react";
 import profileIcon from '../../assets/profile-icon.png'
 import sift_logo from "../../assets/sift_logo.png";
