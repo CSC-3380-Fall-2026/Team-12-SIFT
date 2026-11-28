@@ -1,7 +1,7 @@
 
 
 import{ Outlet, useLocation } from "react-router-dom";
-import { SiteNavbar } from "./components/Navbar new/NewNav";
+import { SiteNavbar } from "./components/Navbar/navbar";
 import { HomeFooter } from "./components/HomeFooter";
 import {MyBoardsMenu} from "./components/MyBoardsMenu";
 
