@@ -166,14 +166,26 @@ def get_current_user_endpoint(current_user: UserResponse = Depends(get_current_u
 
 @app.patch("/users/me", response_model=UserResponse)
 def update_user_profile_endpoint(update: UserProfileUpdate, current_user: UserResponse = Depends(get_current_user)):
+    # make sure at least one field (username or email address) is provided by client
     if update.username is None and update.email is None:
         raise HTTPException(
             status_code=400,
-            detail="Error: Username cannot be blank."
+            detail="Provide at least a username or an email address to update."
+        )
+    if update.username is not None and not update.username.strip(): # possible edge case (blank or whitespace-only names)
+        raise HTTPException(
+            status_code=400,
+            detail="Username cannot be blank. Please enter a valid username."
         )
     try:
         updated_user = update_user_profile(current_user.id, update)
-    except updated_user is None:
+    except UniqueViolation: # do not allow duplicate usernames or email addresses
+        raise HTTPException(
+            status_code=409,
+            detail="Error: This username or email is already taken."
+        )
+    # check for nonexistent users
+    if updated_user is None:
         raise HTTPException(
             status_code=404,
             detail="Error: User not found."

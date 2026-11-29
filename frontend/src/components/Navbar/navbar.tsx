@@ -1,5 +1,3 @@
-
-
 import { Link } from "react-router-dom";
 import "./navbar.css";
 import {useState} from "react";
@@ -76,9 +74,9 @@ export function SiteNavbar({
 
                         {isProfileOpen &&(
                             <div className="settings-dropdown profile-dropdown">
-                                <div className="profile-menu-option">
+                                <Link className="profile-menu-option" to="/settings" onClick={() => setIsProfileOpen(false)}>
                                     Settings
-                                </div>
+                                </Link>
                             </div>
                         )}
                     </section>
