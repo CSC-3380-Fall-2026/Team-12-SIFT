@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef} from 'react';
 import type { DragEvent as ReactDragEvent} from 'react';
-import { WorkspaceNavbar } from '../components/WorkspaceNavbar';
-import profileIcon from '../assets/profile-icon.png';
+import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
 import './Workspace.css';
 
 // create empty mediaItems folder as JavaScript array
@@ -36,14 +35,9 @@ export function Workspace() {
     // React updates the screen whenever this value changes.
     const [noteText, setNoteText] = useState<string>('');
     //different menu bools
-    const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-    const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
     const [isSideMenuOpen, setIsSideMenuOpen] = useState<boolean>(false);
     //darkmode bool
-    const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
-
     const [showCharCount, setShowCharCount] = useState<boolean>(true);
-    const [autoSave, setAutoSave] = useState<boolean>(true);
 
     //pins on the board vs menu, dragging process, board handle
     const [pins, setPins] = useState<Pin[]> ([]);
