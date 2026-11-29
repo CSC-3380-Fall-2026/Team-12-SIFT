@@ -1,47 +1,90 @@
-import './Login.css'
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { url, useAuth } from '../context/AuthContext';
+import './Login.css';
+
+const extractErrorMsg = (data: unknown, fallback: string): string => {
+    if(
+        data !== null && typeof data === "object" &&
+        "detail" in data && typeof (data as { detail: unknown }).detail === "string"
+    ) {
+        return (data as { detail: string }).detail;
+    }
+    return fallback;
+};
 
 export const Login = () => {
-    
-    const handleLogin = () => {
-        // Handle login logic here
-        console.log('Login button clicked');
+    const [identifier, setIdentifier] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState<string|null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+
+    const registeredNow = (location.state as { registered? : boolean } | null)?.registered === true;
+    const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError(null);
+        setIsSubmitting(true);
+
+        try {
+            const response = await fetch(`${url}/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json"},
+                body: JSON.stringify({
+                    identifier: identifier.trim(),
+                    password,
+                }),
+            });
+            const data = await response.json().catch(() => null);
+
+            if(!response.ok){
+                setError(extractErrorMsg(data, "Error: Invalid username or password."));
+                return;
+            }
+
+            login(data.access_token, data.user);
+            navigate("/");
+        } catch {
+            setError("Error: Unable to log in. Please check your network connection and try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    return ( 
-        <div className="login-container"> 
-            <div className="login-header">Sign In</div>
-
-            <div className="login-window">
+    return (
+        <div className="login-container">
+            <form className="login-window" onSubmit={handleLogin}>
+                <h2>Sign In</h2>
+                {registeredNow && !error && (
+                    <p className="login-success">Account created successfully! Please sign in.</p>
+                )}
+                {error && <p className="login-error">{error}</p>}
                 <div className="login-fields">
-                    <label htmlFor="username">Username or Email</label>
-                    <input id="email" type="email" placeholder="Username or Email Address" />
+                    <label htmlFor="identifier">Username or Email Address</label>
+                    <input
+                        id="identifier" type="text" required
+                        value={identifier} onChange={(e) => setIdentifier(e.target.value)}
+                    />
                 </div>
-
+                
                 <div className="login-fields">
                     <label htmlFor="password">Password</label>
-                    <input id="password" type="password" placeholder="Password" />
+                    <input id="password" type="password" required
+                    value={password} onChange={(e) => setPassword(e.target.value)}
+                    />
                 </div>
-            
-                <button type="button" className="login-button" onClick={handleLogin}>
-                    Login
+
+                <button type="submit" className="login-button" disabled={isSubmitting}>
+                    {isSubmitting ? "Logging in, please wait..." : "Login"}
                 </button>
-            </div>
 
-                <div className="register-link">
-                    <span>Don't Have an Account?</span>
-                    <Link to="/register" className="register-button">Register</Link>
-                </div>
+                <p>
+                    Don't have an account? <Link to="/register">Register</Link>
+                </p>
+            </form>
         </div>
-    );
-
-
-//export function Login() {
-  //  return (
-    //    <>
-      //  <h1>This is the Login!</h1>
-        //</>
-    //)
-    // May readd after login-container
-    //style={{backgroundImage: `url(${cork})`}}>
+   );
 }

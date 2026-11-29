@@ -1,4 +1,5 @@
-import{ Outlet, useLocation } from "react-router-dom";
+import{ Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 import { SiteNavbar } from "./components/Navbar/navbar";
 import { HomeFooter } from "./components/HomeFooter";
 import {MyBoardsMenu} from "./components/MyBoardsMenu";
@@ -7,6 +8,13 @@ import {MyBoardsMenu} from "./components/MyBoardsMenu";
 export function AppLayout(){
     //allows for location use to see what page
     const location = useLocation();
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
+
+    const handleLogout = () => {
+        logout();
+        navigate("/mainhome");
+    };
 
     //the different pages a person can be
     const isMyBoardsHome = location.pathname === "/";
@@ -17,14 +25,16 @@ export function AppLayout(){
     return(
         <>
             <SiteNavbar
-                showAuth={isMainHome} //login/register links
-                showMyBoards={isWorkspace || isSettings} //the my boards button
-                showWelcome={isMyBoardsHome} //the welcome user message
-                showProfile={isMyBoardsHome || isWorkspace || isSettings} //the profile bit
+                showAuth={isMainHome && !user} //login/register links
+                showMyBoards={(isWorkspace || isSettings || isMainHome) && Boolean(user)} //the my boards button
+                showWelcome={Boolean(user) && isMyBoardsHome} //the welcome user message
+                showProfile={Boolean(user) && (isMyBoardsHome || isWorkspace || isSettings || isMainHome)} //the profile bit
+                userName={user?.username ?? "USER"}
+                onLogout={handleLogout}
             />
 
             <div className="app-body">
-                {isMyBoardsHome && <MyBoardsMenu />}
+                {isMyBoardsHome && Boolean(user) && <MyBoardsMenu />}
 
                 <main className="app-main">
                     <Outlet />
