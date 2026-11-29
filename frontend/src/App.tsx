@@ -9,6 +9,7 @@ import { MainHome } from './pages/MainHome';
 import { Settings } from './pages/Settings';
 
 import { AppLayout } from './AppLayout';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 //routing for the site navbar is here
 //uses app layout to decide what goes where
@@ -19,16 +20,20 @@ function App() {
     <Router>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/workspace" element={<Workspace />} />
+          {/* public routes here */}
+          <Route path="/mainhome" element={<MainHome />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/mainhome" element={<MainHome />} />
-          <Route path="/settings" element={<Settings />} />
+          {/* protected routes here (must have valid JWT session) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/workspace" element={<Workspace />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
         </Route>
       </Routes>
     </Router>
-  )
+  );
 }
 
-export default App
+export default App;

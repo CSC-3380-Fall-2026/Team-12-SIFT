@@ -10,6 +10,7 @@ type SiteNavBool = {
     showWelcome?: boolean;
     showProfile?: boolean;
     userName?: string;
+    onLogout?: () => void;
 };
 
 export function SiteNavbar({
@@ -18,6 +19,7 @@ export function SiteNavbar({
     showWelcome= false,
     showProfile= false,
     userName = "USER",
+    onLogout,
 }: SiteNavBool) {
     const [isProfileOpen, setIsProfileOpen]= useState(false);
 
@@ -77,6 +79,14 @@ export function SiteNavbar({
                                 <Link className="profile-menu-option" to="/settings" onClick={() => setIsProfileOpen(false)}>
                                     Settings
                                 </Link>
+                                <button type="button" className="profile-menu-option"
+                                onClick={() => {
+                                    setIsProfileOpen(false);
+                                    onLogout?.();
+                                }}
+                                >
+                                    Log Out
+                                </button>
                             </div>
                         )}
                     </section>

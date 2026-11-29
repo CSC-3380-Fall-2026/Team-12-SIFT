@@ -2,12 +2,10 @@ import './Settings.css'
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
-
-const url = "http://127.0.0.1:8000";
-const key = "sift_access_token"; // this is shared w/ task #1 until authcontext is done lol
+import { url, useAuth } from '../context/AuthContext';
 
 export const Settings = () => {
-    const token = localStorage.getItem(key);
+    const { token, setUser } = useAuth();
     // profile states
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -52,6 +50,7 @@ export const Settings = () => {
                 }
                 setUsername(data.username);
                 setEmail(data.email);
+                setUser(data);
             } catch {
                 setProfileError("Error: Unable to load your profile. Please check your network connection and try again.");
             }
@@ -91,6 +90,7 @@ export const Settings = () => {
             }
             setUsername(data.username);
             setEmail(data.email);
+            setUser(data);
             setProfileSuccess("Success! Profile updated successfully!");
         } catch {
             setProfileError("Error: Unable to update your profile. Please check your network connection and try again.");
@@ -153,7 +153,24 @@ export const Settings = () => {
             <div className="settings-section">
                 <h3>Account Settings</h3>
                 <p>Change your email address or username.</p>
-                <button type="button">Edit Profile</button>
+                <form onSubmit={handleProfileSubmit}>
+                    {/* for username */}
+                    <label htmlFor="username">Username</label>
+                    <input id="username" type="text" required
+                    value={username} onChange={(e) => setUsername(e.target.value)}
+                    />
+                    {/* for email */}
+                    <label htmlFor="email">Email Address</label>
+                    <input id="email" type="email" required
+                    value={email} onChange={(e) => setEmail(e.target.value)}
+                    />
+                    {profileError && <p className="error">{profileError}</p>}
+                    {profileSuccess && <p className="success">{profileSuccess}</p>}
+                    {/* submit button */}
+                    <button type="submit" disabled={isSavingProfile || !token}>
+                        {isSavingProfile ? "Saving, please wait..." : "Save Profile"}
+                    </button>
+                </form>
             </div>
             <div className="settings-section">
                 <h3>Account Security</h3>

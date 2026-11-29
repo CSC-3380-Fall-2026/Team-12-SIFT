@@ -1,87 +1,105 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import './Register.css'
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { url } from '../context/AuthContext';
+
+const extractErrorMsg = (data: unknown, fallback: string): string => {
+    if(
+        data !== null && typeof data === "object" &&
+        "detail" in data && typeof (data as { detail: unknown }).detail === "string"
+    ) {
+        return (data as { detail: string }).detail;
+    }
+    return fallback;
+};
 
 export const Register = () => {
-    const [username, setUsername] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    
-    const handleRegister = () => {
-        // Handle register logic here
-        // use strict equality test for more security to ensure that user confirms password
-        if (password !== confirmPassword) {
-            alert("Password mismatch! Please try again.");
+    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState<string|null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const navigate = useNavigate();
+
+    const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError(null);
+        if(password !== confirmPassword) {
+            setError("Error: Passwords do not match. Please check your inputs and try again.");
             return;
         }
-        // displays registration details
-        console.log("Registration details:", {
-            username, email, password
-        });
-    };
-    return (
-        <div className="register-container" >
-            <div className="header">
-                <div className="text">Register</div>
-            </div>
-            <form className="registration-form"
-            onSubmit={(event) => {
-                event.preventDefault();
-                handleRegister();
-            }}>
-                <div className="inputs">
-                    <div className="username-input">
-                        <input
-                        type="text"
-                        placeholder="username"
-                        required
-                        value={username}
-                        onChange={(event) => setUsername(event.target.value)}
-                        />
-                    </div>
-                    <div className="email-input">
-                        <input
-                        type="email"
-                        placeholder="email address"
-                        required
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        />
-                    </div>
-                    <div className="password-input">
-                        <input
-                        type="password"
-                        placeholder="password"
-                        required
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        />
-                    </div>
-                    <div className="confirm-password-input">
-                        <input
-                        type="password"
-                        placeholder="confirm your password"
-                        required
-                        value={confirmPassword}
-                        onChange={(event) => setConfirmPassword(event.target.value)}
-                        />
-                    </div>
-                   {/* <div className="checkbox">
-                        <input type="checkbox" id="option" />
-                        <label htmlFor="option">Label</label>
-                        <p>Description</p>
-                    </div> */}
-                    <button type="submit">Register</button>
-                </div>
-            </form>
+        if(!username.trim()) {
+            setError("Error: Username cannot be blank. Please enter a valid username.");
+            return;
+        }
 
-            <div>
-                <div className="login-link">
-                    <span>Already Have an Account? </span>
-                    <Link to="/login">Log In</Link>
+        setIsSubmitting(true);
+        try {
+            const response = await fetch(`${url}/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    username: username.trim(),
+                    email: email.trim(),
+                    password,
+                }),
+            });
+            const data = await response.json().catch(() => null);
+            
+            if(!response.ok) {
+                setError(extractErrorMsg(data, "Error: Unable to register. Please try again."));
+                return;
+            }
+
+            navigate("/login", { state: { registered: true } });
+        } catch {
+            setError("Error: Unable to register. Please check your network connection and try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="register-container">
+            <form className="registration-form" onSubmit={handleRegister}>
+                <h2>Create Account</h2>
+                <div className="inputs">
+                    {error && <p className="register-error">{error}</p>}
+
+                    <label htmlFor="register-username">Username</label>
+                    <input id="register-username" type="text" required
+                    value={username} onChange={(e) => setUsername(e.target.value)}
+                    />
+
+                    <label htmlFor="register-email">Email</label>
+                    <input id="register-email" type="email" required
+                    value={email} onChange={(e) => setEmail(e.target.value)}
+                    />
+
+                    <label htmlFor="register-password">Password</label>
+                    <input id="register-password" type="password" required
+                    value={password} onChange={(e) => setPassword(e.target.value)}
+                    />
+
+                    <label htmlFor="register-confirm-password">Confirm Password</label>
+                    <input id="register-confirm-password" type="password" required
+                    value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+
+                    <button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? "Registering, please wait..." : "Register"}
+                    </button>
                 </div>
-            </div>
+
+                <p className="login-link">
+                    Already have an account? <Link to="/login">Log In</Link>
+                </p>
+            </form>
         </div>
-    )
-}
+    );
+};
