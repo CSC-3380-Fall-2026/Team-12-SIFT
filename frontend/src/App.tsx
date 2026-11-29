@@ -1,4 +1,3 @@
-
 import './App.css';
 import { HashRouter as Router, Route, Routes } from 'react-router-dom';
 
@@ -7,6 +6,7 @@ import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { MainHome } from './pages/MainHome';
+import { Settings } from './pages/Settings';
 
 import { AppLayout } from './AppLayout';
 
@@ -15,6 +15,7 @@ import { AppLayout } from './AppLayout';
 function App() {
  
   return (
+    // this router is important b/c it ensures all of these share the navbar
     <Router>
       <Routes>
         <Route element={<AppLayout />}>
@@ -23,6 +24,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/mainhome" element={<MainHome />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
       </Routes>
     </Router>
