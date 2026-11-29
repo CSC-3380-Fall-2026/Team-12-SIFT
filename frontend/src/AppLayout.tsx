@@ -1,6 +1,6 @@
 import{ Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
-import { SiteNavbar } from "./components/Navbar/navbar";
+import { SiteNavbar } from "./components/Navbar";
 import { HomeFooter } from "./components/HomeFooter";
 import {MyBoardsMenu} from "./components/MyBoardsMenu";
 

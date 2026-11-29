@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import "./navbar.css";
+import "./Navbar.css";
 import {useState} from "react";
-import profileIcon from '../../assets/profile-icon.png'
-import sift_logo from "../../assets/sift_logo.png";
+import profileIcon from '../assets/profile-icon.png'
+import sift_logo from "../assets/sift_logo.png";
 
 type SiteNavBool = {
     showAuth?: boolean;
