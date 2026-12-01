@@ -150,61 +150,63 @@ export const Settings = () => {
                 <div className="text">Settings</div>
                 <div className="underline"></div>
             </div>
-            <div className="settings-section">
-                <h3>Account Settings</h3>
-                <p>Change your email address or username.</p>
-                <form onSubmit={handleProfileSubmit}>
-                    {/* for username */}
-                    <label htmlFor="username">Username</label>
-                    <input id="username" type="text" required
-                    value={username} onChange={(e) => setUsername(e.target.value)}
-                    />
-                    {/* for email */}
-                    <label htmlFor="email">Email Address</label>
-                    <input id="email" type="email" required
-                    value={email} onChange={(e) => setEmail(e.target.value)}
-                    />
-                    {profileError && <p className="error">{profileError}</p>}
-                    {profileSuccess && <p className="success">{profileSuccess}</p>}
-                    {/* submit button */}
-                    <button type="submit" disabled={isSavingProfile || !token}>
-                        {isSavingProfile ? "Saving, please wait..." : "Save Profile"}
-                    </button>
-                </form>
-            </div>
-            <div className="settings-section">
-                <h3>Account Security</h3>
-                <form onSubmit={handlePasswordSubmit}>
-                    <label>
-                        Current Password
-                        <input
-                            type="password" required value={currPassword}
-                            onChange={(e) => setCurrPassword(e.target.value)}
+            <div className="settings-window">
+                <div className="settings-section">
+                    <h3>Account Settings</h3>
+                    <p>Change your email address or username.</p>
+                    <form onSubmit={handleProfileSubmit}>
+                        {/* for username */}
+                        <label htmlFor="username">Username</label>
+                        <input id="username" type="text" required
+                        value={username} onChange={(e) => setUsername(e.target.value)}
                         />
-                    </label>
-                    <label>
-                        New Password
-                        <input
-                            type="password" required value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
+                        {/* for email */}
+                        <label htmlFor="email">Email Address</label>
+                        <input id="email" type="email" required
+                        value={email} onChange={(e) => setEmail(e.target.value)}
                         />
-                    </label>
-                    <label>
-                        Confirm New Password
-                        <input
-                            type="password" required value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                        />
-                    </label>
-                    {passwordError && <p className="error">{passwordError}</p>}
-                    {passwordSuccess && <p className="success">{passwordSuccess}</p>}
-                    <button type="submit" disabled={isSavingPassword || !token}>
-                        {isSavingPassword ? "Updating, please wait..." : "Change Password"}
-                    </button>
-                </form>
-            </div>
-            <div>
-                <Link to="/">Back to My Boards</Link>
+                        {profileError && <p className="error">{profileError}</p>}
+                        {profileSuccess && <p className="success">{profileSuccess}</p>}
+                        {/* submit button */}
+                        <button type="submit" disabled={isSavingProfile || !token}>
+                            {isSavingProfile ? "Saving, please wait..." : "Save Profile"}
+                        </button>
+                    </form>
+                </div>
+                <div className="settings-section">
+                    <h3>Account Security</h3>
+                    <form onSubmit={handlePasswordSubmit}>
+                        <label>
+                            Current Password
+                            <input
+                                type="password" required value={currPassword}
+                                onChange={(e) => setCurrPassword(e.target.value)}
+                            />
+                        </label>
+                        <label>
+                            New Password
+                            <input
+                                type="password" required value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                            />
+                        </label>
+                        <label>
+                            Confirm New Password
+                            <input
+                                type="password" required value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                            />
+                        </label>
+                        {passwordError && <p className="error">{passwordError}</p>}
+                        {passwordSuccess && <p className="success">{passwordSuccess}</p>}
+                        <button type="submit" disabled={isSavingPassword || !token}>
+                            {isSavingPassword ? "Updating, please wait..." : "Change Password"}
+                        </button>
+                    </form>
+                </div>
+                <div>
+                    <Link to="/">Back to My Boards</Link>
+                </div>
             </div>
         </div>
     );
