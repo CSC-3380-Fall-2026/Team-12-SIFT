@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef} from 'react';
-import type { DragEvent as ReactDragEvent} from 'react';
+import type { ChangeEvent, DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent} from 'react';
 import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
 import './Workspace.css';
+import { url } from '../context/AuthContext';
 
 // create empty mediaItems folder as JavaScript array
 // point to note: backend integration will populate this later on
@@ -21,14 +22,38 @@ type Pin = {
     media_id: string | null;
     note_content: string | null;
     placed: boolean;
+    width: number;
+    height: number;
 };
 
 //keeps a min/max for the board
 const clamp = (value:number, min:number, max:number) =>
     Math.min(Math.max(value, min), max);
 
-const PIN_WIDTH_CONST = 185;
-const PIN_HEIGHT_CONST = 130;
+const  MIN_PIN_WIDTH =120;
+const  MIN_PIN_HEIGHT =80;
+
+const DEFAULT_PIN_WIDTH =185;
+const DEFAULT_PIN_HEIGHT =130;
+
+const extractErrorMsg = (data: unknown, fallback: string): string => {
+    if(
+        data !== null && typeof data === "object" &&
+        "detail" in data && typeof (data as { detail: unknown }).detail === "string"
+    ) {
+        return (data as { detail: string }).detail;
+    }
+    return fallback;
+};
+
+type ResizeStart = {
+        pinId: string;
+        pointerX: number;
+        pointerY: number;
+        width: number;
+        height: number;
+    };
+
 
 export function Workspace() {
     // Stores the text entered by the user in the note editor.
@@ -52,14 +77,20 @@ export function Workspace() {
     const [newPinMediaId, setNewPinMediaId] = useState<string>('');
     const [newPinNote, setNewPinNote] = useState<string>('');
 
+    //actual adding of pin/opening menu
     const canAddPin = newPinType === 'note' ? newPinNote.trim() !== '' : newPinMediaId !== '';
     const [isAddPinOpen, setIsAddPinOpen] = useState(false);
 
+    //selecting a pin
     const[selectedPinId, setSelectedPinId] = useState<string | null>(null);
     const[pinActionMode, setPinActionMode] = useState<'edit' | 'delete' | null>(null);
 
+    //editing
     const [isEditingPin, setIsEditingPin] = useState(false);
 
+    //sizing pins
+    const [resizingPinId, setResizingPinId] = useState<string | null>(null);
+    const resizeStartRef = useRef<ResizeStart | null>(null);
 
     // each quick note has an id from the database as well as its saved text
     type QuickNote = {
@@ -95,6 +126,30 @@ export function Workspace() {
     }, []);
 
     const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+    const [isUploading, setIsUploading] = useState<boolean>(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const [mediaLoading, setMediaLoading] = useState<boolean>(false);
+    const [mediaError, setMediaError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchMedia = async() => {
+            setMediaLoading(true); //to display loading
+            setMediaError(null); //clear old errors
+
+            try{
+                const response = await fetch('http://127.0.0.1:8000/media'); //ask backend
+                if(!response.ok){ //if it answers wrong or fails
+                    throw new Error('failed to fetch');
+                }
+                const data: MediaItem[] = await response.json(); //stores into array
+                setMediaItems(data); //stores the array
+            } catch(error){
+                setMediaError('failed to load'); //for previous throw or if theres a server problem
+            }
+            setMediaLoading(false);
+        };
+        fetchMedia();
+    }, []);//this runs it once when the page appears
 
     // creates a blank quick note and adds it to the array
     const addQuickNote = async () => {
@@ -150,22 +205,74 @@ export function Workspace() {
     };
 
     //shows the tiny previews of the pin within the tray
-    const renderPinContent = (pin: Pin) => {
+    const renderPinContent = (pin: Pin, showDoc: boolean) => {
         if (pin.item_type === 'note') {
             return <p className="pin-note">{pin.note_content}</p>;
         }
 
         const mediaItem = mediaItems.find((item) => item.id === pin.media_id);
+        
+        //if cant find file
+        if(!mediaItem){
+            return <div className="pin-media">Media not found</div>;
+        }
+
+        //part that actually shows image instead of file name
+        if(mediaItem.media_type === "image"){
+            return(
+                <div className="pin-media">
+                    <img
+                        src={`${url}/media/${mediaItem.id}`}
+                        alt={mediaItem.filename}
+                        className="pin-image"
+                        draggable={false}
+                    />
+                </div>
+            );
+        }
+
+        //displays the documents in the pins on the board, but keeps name in the tray due to sizing
+        const canShowInPin=
+            mediaItem.content_type === 'application/pdf' ||
+            mediaItem.content_type === 'text/plain';
+        
+        if(showDoc && canShowInPin){
+            return(
+                <div 
+                    className="pin-document">
+                    <div 
+                        className="pin-document-name"
+                        draggable={false}
+                    >
+                        {mediaItem.filename}</div>
+                    <iframe src={`${url}/media/${mediaItem.id}`} title={mediaItem.filename} />
+                </div>
+            );
+        }
+
+        if(showDoc){
+            return(
+                <div className="pin-media">
+                    <strong>{mediaItem.filename}</strong>
+                    <div>
+                        <a 
+                            href={`${url}/media/${mediaItem.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            draggable={false}
+                        >
+                            Open File
+                        </a>
+                    </div>
+                </div>
+            );
+        }
+        
+        //docs display filename
         return(
             <div className="pin-media">
-                {mediaItem ? (
-                    <>
-                        <strong>{mediaItem.filename}</strong>
-                        <div>{mediaItem.media_type}</div>
-                    </>
-                ) : (
-                    <div>Media not found</div>
-                )}
+                <strong>{mediaItem.filename}</strong>
+                <div>{mediaItem.filename}</div>
             </div>
         );
     };
@@ -178,6 +285,7 @@ export function Workspace() {
         setNewPinType('note');
         setNewPinNote('');
         setNewPinMediaId('');
+        setUploadError(null);
 
         setIsAddPinOpen(true);
     };
@@ -188,6 +296,7 @@ export function Workspace() {
 
         setNewPinNote('');
         setNewPinMediaId('');
+        setUploadError(null);
     };
 
     //builds and adds pin with a temp id
@@ -200,11 +309,48 @@ export function Workspace() {
             media_id: newPinType === 'media' ? newPinMediaId: null,
             note_content: newPinType === 'note' ? newPinNote : null,
             placed: false,
+            width: DEFAULT_PIN_WIDTH,
+            height: DEFAULT_PIN_HEIGHT,
         };
 
         setPins((previousPins) => [...previousPins, newPin]);
         
         closePinMenu();
+    };
+
+        //media
+    const handleMediaChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsUploading(true);
+        setUploadError(null);
+
+        //
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try{
+            const response = await fetch(`${url}/media`, {
+                method: 'POST',
+                body: formData,
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok){
+                setUploadError(extractErrorMsg(data, 'error'));
+                return;
+            }
+
+            setMediaItems((previousItems) => [data, ...previousItems]);
+            setNewPinMediaId(data.id);
+        } catch {
+            setUploadError('unable to upload file');
+        } finally {
+            setIsUploading(false);
+            event.target.value = '';
+        }
     };
 
     //loads the pin you want to edit into the window
@@ -280,6 +426,13 @@ export function Workspace() {
 
     //pin is dragged pt 1
     const handleDragStart=(event: ReactDragEvent<HTMLDivElement>, pinId: string) => {
+        const target = event.target;
+        if(target instanceof HTMLElement && target.closest('.pin-size-handle')){
+            event.preventDefault();
+            return;
+        }
+        
+        
         event.dataTransfer.setData('text/plain', pinId);
         event.dataTransfer.effectAllowed = 'move';
     };
@@ -296,11 +449,19 @@ export function Workspace() {
         const pinId = event.dataTransfer.getData('text/plain');
         if (!pinId || !boardRef.current) return;
 
+        const pin = pins.find((item) => item.id === pinId);
+
+        if(!pin)return;
+
         const boardBox = boardRef.current.getBoundingClientRect();
+
         //keeps pin in board and on cursor
-        const x = clamp(event.clientX - boardBox.left -PIN_WIDTH_CONST/2, 0, boardBox.width -PIN_WIDTH_CONST);
-        const y = clamp(event.clientY - boardBox.top -PIN_HEIGHT_CONST/2, 0, boardBox.height -PIN_HEIGHT_CONST);
-        
+        const maxX = Math.max(0, boardBox.width - pin.width);
+        const maxY = Math.max(0, boardBox.height - pin.height);
+
+        const x = clamp(event.clientX - boardBox.left - pin.width/2, 0, maxX);
+        const y = clamp(event.clientY - boardBox.top - pin.height/2, 0, maxY);
+
         setPins((previousPins) =>
             previousPins.map((pin) =>
                 pin.id === pinId ? {...pin, placed: true, x, y} : pin
@@ -320,6 +481,76 @@ export function Workspace() {
         );  
     };
 
+    //begin resizing pin
+    const handleResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>, pin: Pin) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        //mouse button
+        if(event.button !== 0) return;
+
+        resizeStartRef.current ={
+            pinId: pin.id,
+            pointerX: event.clientX,
+            pointerY: event.clientY,
+            width: pin.width,
+            height: pin.height,
+        };
+
+        setResizingPinId(pin.id);
+
+        //hollds the tracking of the pointer
+        event.currentTarget.setPointerCapture(event.pointerId);
+    };
+
+    //actual dragging of the sizing
+    const handleResizePointerMove = (event:ReactPointerEvent<HTMLDivElement>) => {
+        const start = resizeStartRef.current;
+
+        if(!start || !boardRef.current) return;
+
+        const deltaX = event.clientX - start.pointerX;
+        const deltaY = event.clientY - start.pointerY;
+
+        const boardBox = boardRef.current.getBoundingClientRect();
+
+        const pin = pins.find((item) => item.id === start.pinId);
+        if(!pin) return;
+
+        const maxWidth = Math.max(MIN_PIN_WIDTH, boardBox.width);
+        const maxHeight = Math.max(MIN_PIN_HEIGHT, boardBox.height);
+
+        const newWidth = clamp(start.width + deltaX, MIN_PIN_WIDTH, maxWidth);
+        const newHeight = clamp(start.height + deltaY, MIN_PIN_HEIGHT, maxHeight);
+
+        setPins((previousPins) =>
+            previousPins.map((pin) => {
+                if(pin.id !== start.pinId) return pin;
+
+                const maxX = Math.max(0, boardBox.width - newWidth);
+                const maxY = Math.max(0, boardBox.height - newHeight);
+
+                return{
+                    ...pin,
+                    width: newWidth,
+                    height: newHeight,
+                    x: clamp(pin.x, 0, maxX),
+                    y: clamp(pin.y, 0, maxY)
+                };
+            })
+        );
+    };
+
+    //ending the drag and 
+    const handleResizePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+        resizeStartRef.current = null;
+        setResizingPinId(null);
+
+        if(event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+    };
+
     return (
         <div className="workspace">
             <div 
@@ -332,19 +563,34 @@ export function Workspace() {
                 {boardPins.map((pin) => {
                     let pinClass = 'pin';
                     if(selectedPinId === pin.id) pinClass += ' pin-selected';
+                    if(resizingPinId === pin.id) pinClass += ' pin-resizing';
                     
                     return(
                         <div
                             key={pin.id}
                             className={pinClass}
-                            style={{left: pin.x, top:pin.y}}
+                            style={{left: pin.x, top:pin.y, width:pin.width, height:pin.height,}}
                             draggable
                             onClick={() => handlePinClick(pin.id)}
                             onDragStart={(event) => handleDragStart(event, pin.id)}
                         >
-                            {renderPinContent(pin)}
+                            {renderPinContent(pin, true)}
+
+                            <div
+                                className="pin-size-handle"
+                                draggable={false}
+                                onPointerDown={(event) => handleResizePointerDown(event, pin)}
+                                onPointerMove={handleResizePointerMove}
+                                onPointerUp={handleResizePointerUp}
+                                onPointerCancel={handleResizePointerUp}
+                                onClick={(event) => event.stopPropagation()}
+                                onDragStart={(event) => {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                }}
+                            />
                         </div>
-                    )
+                    );
                 })}
 
                 {/*navbar obv*/}
@@ -441,13 +687,12 @@ export function Workspace() {
                                             onClick={() => handlePinClick(pin.id)}
                                             onDragStart={(event) => handleDragStart(event, pin.id)}
                                         >
-                                                {renderPinContent(pin)}
+                                                {renderPinContent(pin, false)}
                                         </div>
                                     );                        
                                 })}
                             </div>
                         )}
-
                         
                         <h2>Note Editor</h2>
                         {/* The text area updates noteText whenever the user types or deletes text. */}
@@ -539,28 +784,55 @@ export function Workspace() {
                                 aria-label="Pin Note"
                             />
                         ):(
-                            <select
-                                value={newPinMediaId}
-                                onChange={(event) =>
-                                    setNewPinMediaId(event.target.value)
-                                }
-                                aria-label="Media Pin"
-                            >
-                                <option value="">
-                                    Choose a file
-                                </option>
-
-                                {mediaItems.map((item) =>
-                                    <option
-                                        key={item.id}
-                                        value={item.id}
-                                    >
-                                        {item.filename}
-                                    </option>
+                            <div className="media-section">
+                                <input
+                                    type="file"
+                                    accept="image/*,.pdf,.txt,.doc,.docx"
+                                    onChange={handleMediaChosen}
+                                    disabled={isUploading}
+                                />
+                                {isUploading && (
+                                    <p>Uploading...</p>
                                 )}
-                            </select>
-                        )}
+                                {uploadError && (
+                                    <p className="media-error">{uploadError}</p>
+                                )}
 
+                                {mediaLoading && (
+                                    <p>Loading files...</p>
+                                )}
+                                {mediaError && (
+                                    <p className="media-error">{mediaError}</p>
+                                )}
+                                {!mediaLoading && !mediaError && mediaItems.length === 0 &&(
+                                    <p>No files yet. Upload some above!</p>
+                                )}
+                                {!mediaLoading && !mediaError && mediaItems.length > 0 &&(
+                                    <ul className="media-picker">
+                                        {mediaItems.map((item) => {
+                                            let rowClass = 'media-row';
+                                            if(item.id === newPinMediaId) rowClass += 'media-row-chosen';
+
+                                            return(
+                                                <li key={item.id}>
+                                                    <button
+                                                        type="button"
+                                                        className={rowClass}
+                                                        onClick={() => setNewPinMediaId(item.id)}
+                                                    >
+                                                        <strong>{item.filename}</strong>
+                                                        <span>
+                                                            {item.media_type} * {(item.size_bytes / 1024).toFixed(1)} KB                                                
+                                                        </span>
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                )}
+                            </div>
+                        )}
+                            
                         {/*look into pin sizing*/}
 
                         {/*save and cancel buttons within add/edit windows*/}
