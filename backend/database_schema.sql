@@ -36,31 +36,3 @@ CREATE TABLE IF NOT EXISTS quick_notes(
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
---boards table, each belongs to one user
-CREATE TABLE IF NOT EXISTS boards(
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
-);
-
---pins table
-CREATE TABLE IF NOT EXISTS pins(
-    id UUID PRIMARY KEY,
-    board_id UUID NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
-    item_type TEXT NOT NULL CHECK (item_type IN ('media', 'note')),
-    x DOUBLE PRECISION NOT NULL,
-    y DOUBLE PRECISION NOT NULL,
-    width DOUBLE PRECISION NOT NULL DEFAULT 185,
-    height DOUBLE PRECISION NOT NULL DEFAULT 130,
-    placed BOOLEAN NOT NULL DEFAULT FALSE,
-    media_id UUID REFERENCES media(id),
-    note_content TEXT,
-    CHECK(
-        (item_type = 'media' AND media_id IS NOT NULL AND note_content IS NULL)
-        OR
-        (item_type = 'note' AND media_id IS NULL AND note_content IS NOT NULL)
-    )
-);
