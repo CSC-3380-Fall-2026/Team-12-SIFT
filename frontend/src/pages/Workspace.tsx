@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef} from 'react';
-import type { DragEvent as ReactDragEvent, ChangeEvent } from 'react';
+import type { DragEvent as ReactDragEvent} from 'react';
 import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
-import { url } from '../context/AuthContext';
 import './Workspace.css';
 
 // create empty mediaItems folder as JavaScript array
@@ -96,102 +95,6 @@ export function Workspace() {
     }, []);
 
     const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [activeTool, setActiveTool] = useState<'select'|'move'|'draw'>('select');
-    const [isUploading, setIsUploading] = useState(false);
-    const [mediaError, setMediaError] = useState<string|null>(null);
-    const [ocrLoadingId, setOcrLoadingId] = useState<string|null>(null);
-    const [ocrError, setOcrError] = useState<string|null>(null);
-
-    // load existing media on mount
-    useEffect(() => {
-        const fetchMedia = async () => {
-            setMediaError(null);
-            try{
-                const response = await fetch(`${url}/media`);
-                if(!response.ok){
-                    throw new Error("Error: Failed to load media. Please try again.");
-                }
-                const data: MediaItem[] = await response.json();
-                setMediaItems(data);
-            } catch(error){
-                setMediaError(error instanceof Error ? error.message : 'Error: Failed to load media. Please try again.');
-            }
-        };
-        fetchMedia();
-    }, []);
-
-    // upload and ocr handlers
-    const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if(!file){
-            return;
-        }
-        
-        const formData = new FormData();
-        formData.append('file', file);
-
-        setIsUploading(true);
-        setMediaError(null);
-
-        try{
-            const response = await fetch(`${url}/media`, {
-                method: 'POST', body: formData,
-            });
-            const data = await response.json();
-            if(!response.ok){
-                setMediaError(data?.detail || 'Error: Failed to upload file. Please try again.');
-                return;
-            }
-
-            const uploaded: MediaItem = data;
-            setMediaItems((prev) => [uploaded, ...prev]);
-            const newMediaPin: Pin = {
-                id: crypto.randomUUID(),
-                item_type: 'media',
-                media_id: uploaded.id,
-                note_content: null,
-                x: 40, y: 40,
-                placed: true,
-            };
-            setPins((prev) => [...prev, newMediaPin]);
-        } catch {
-            setMediaError('Error: Failed to upload file.');
-        } finally {
-            setIsUploading(false);
-            event.target.value = '';
-        }
-    };
-
-    const handleExtractText = async (mediaItem: MediaItem) =>{
-        setOcrLoadingId(mediaItem.id);
-        setOcrError(null);
-        try{
-            const response = await fetch(`${url}/media/${mediaItem.id}/ocr`, {
-                method: 'POST',
-            });
-            const data = await response.json();
-
-            if(!response.ok){
-                setOcrError(data?.detail || 'Error: Failed to extract text. Please try again');
-                return;
-            }
-
-            const newNotePin: Pin = {
-                id: crypto.randomUUID(),
-                item_type: 'note',
-                note_content: data.extracted_text,
-                media_id: null,
-                x: 260, y: 60,
-                placed: true,
-            };
-            setPins((prev) => [...prev, newNotePin]);
-        } catch {
-            setOcrError('Error: Failed to extract text. Please try again.');
-        } finally {
-            setOcrLoadingId(null);
-        }
-    };
 
     // creates a blank quick note and adds it to the array
     const addQuickNote = async () => {
@@ -257,9 +160,6 @@ export function Workspace() {
             <div className="pin-media">
                 {mediaItem ? (
                     <>
-                        {mediaItem.media_type === 'image' && (
-                            <img src={`${url}/media/${mediaItem.id}`} alt={mediaItem.filename} className="pin-image"/>
-                        )}
                         <strong>{mediaItem.filename}</strong>
                         <div>{mediaItem.media_type}</div>
                     </>
@@ -422,9 +322,6 @@ export function Workspace() {
 
     return (
         <div className="workspace">
-            <input ref={fileInputRef} type="file" accept="image/*,.pdf,.txt,.doc,.docx"
-                style={{ display: 'none' }} onChange={handleFileUpload}
-            />
             <div 
                 className="board" 
                 ref={boardRef} 
@@ -451,12 +348,7 @@ export function Workspace() {
                 })}
 
                 {/*navbar obv*/}
-                <WorkspaceNavbar
-                    onUploadClick={() => fileInputRef.current?.click()}
-                    onAddTextClick={openAddPin}
-                    activeTool={activeTool}
-                    onSelectTool={setActiveTool}
-                />
+                <WorkspaceNavbar />
                 </div>
             
             {/*sliding menu*/}
@@ -555,30 +447,8 @@ export function Workspace() {
                                 })}
                             </div>
                         )}
-                        
-                        <section className="media-folder">
-                            <h2>Media Folder</h2>
-                            {isUploading && <p>Uploading media, please wait...</p>}
-                            {mediaError && <p>{mediaError}</p>}
-                            {ocrError && <p>{ocrError}</p>}
-                            {mediaItems.length === 0 ? (
-                                <p>No media uploaded at the moment. Please check again.</p>
-                            ) : (
-                                <ul>
-                                    {mediaItems.map((item) => (
-                                        <li key={item.id}>
-                                            <span>{item.filename}</span>
-                                            {item.media_type === 'image' && (
-                                                <button type="button" onClick={() => handleExtractText(item)} disabled={ocrLoadingId === item.id}>
-                                                    {ocrLoadingId === item.id ? 'Extracting, please wait...' : 'Extract Text'}
-                                                </button>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </section>
 
+                        
                         <h2>Note Editor</h2>
                         {/* The text area updates noteText whenever the user types or deletes text. */}
                         <textarea

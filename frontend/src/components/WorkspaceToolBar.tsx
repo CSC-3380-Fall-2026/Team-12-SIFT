@@ -1,37 +1,24 @@
+
 import {
     Upload, Type, Pencil, Hand, MousePointer2
 } from 'lucide-react';
 
-type Tool = 'select' | 'move' | 'draw';
-
-type WorkspaceNavbarProps = {
-    onUploadClick?: () => void;
-    onAddTextClick?: () => void;
-    activeTool?: Tool;
-    onSelectTool?: (tool: Tool) => void;
-};
-
-export function WorkspaceNavbar({
-    onUploadClick,
-    onAddTextClick,
-    activeTool,
-    onSelectTool,
-}: WorkspaceNavbarProps) {
+export function WorkspaceNavbar() {
     return (
         <section className="editing-toolbar" aria-label="Editing tools">
-            <button type="button" aria-label="Upload media" title="Upload media" onClick={onUploadClick}>
+            <button type="button" aria-label="Upload media" title="Upload media">
                 <Upload size={24} />
             </button>
-            <button type="button" aria-label="Edit text" title="Edit text" onClick={onAddTextClick}>
+            <button type="button" aria-label="Edit text" title="Edit text">
                 <Type size={24} />
             </button>
-            <button type="button" aria-label="Draw" title="Draw" onClick={() => onSelectTool?.('draw')} className={activeTool === 'draw' ? 'active-tool' : ''}>
+            <button type="button" aria-label="Draw" title="Draw">
                 <Pencil size={24} />
             </button>
-            <button type="button" aria-label="Move" title="Move" onClick={() => onSelectTool?.('move')} className={activeTool === 'move' ? 'active-tool' : ''}>
+            <button type="button" aria-label="Move" title="Move">
                 <Hand size={24} />
             </button>
-            <button type="button" aria-label="Select" title="Select" onClick={() => onSelectTool?.('select')} className={activeTool === 'select' ? 'active-tool' : ''}>
+            <button type="button" aria-label="Select" title="Select">
                 <MousePointer2 size={24} />
             </button>
         </section>

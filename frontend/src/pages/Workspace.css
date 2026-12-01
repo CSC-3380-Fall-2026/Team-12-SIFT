@@ -1,3 +1,4 @@
+
 /*the actual pin formatting*/
 .pin{
     position: absolute;
@@ -21,16 +22,6 @@
     font-size: 14px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-/* pin image styling */
-.pin-image {
-    width: 100%;
-    display: block;
-    margin-bottom: 4px;
-    height: 82px;
-    object-fit: cover;
-    border-radius: 4px;
 }
 
 /*supposedly to do media i kinda just copied the note one/*
@@ -280,10 +271,4 @@
 
 .editing-toolbar button:hover {
     background-color: #f0f0f0;
-}
-
-.editing-toolbar button.active-tool {
-    border-color: #172F4D;
-    background-color: #527FAE;
-    color: #F7F3ED;
 }
