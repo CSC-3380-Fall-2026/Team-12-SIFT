@@ -41,7 +41,7 @@ const navigate = useNavigate()
     )
     setBoards(updated)
     localStorage.setItem('user_boards', JSON.stringify(updated))
-    navigate('/workspace/{boardID}')
+    navigate('/workspace')
   }
 
   return (
