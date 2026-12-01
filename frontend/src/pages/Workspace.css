@@ -92,10 +92,10 @@
     width: 100%;
     border: none;
     background-color: #ffffff;
-    pointer-events: auto;
+    pointer-events: none;
 }
 .pin-selected .pin-document iframe{
-    pointer-events: none;
+    pointer-events: auto;
 }
 
 /*pin management stuff*/

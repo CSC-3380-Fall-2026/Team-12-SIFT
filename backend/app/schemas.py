@@ -26,6 +26,9 @@ class Pin(BaseModel):
     item_type: Literal["media", "note"]
     x: float
     y: float
+    width: float = Field(default=185, gt=0)
+    height: float = Field(default=130, gt=0)
+    placed: bool = False
     media_id: UUID | None = None
     note_content: str | None = None
 
@@ -51,6 +54,16 @@ class Pin(BaseModel):
 class Workspace(BaseModel):
     id: UUID
     name: str
+    pins: list[Pin] = Field(default_factory=list)
+
+class BoardCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+class BoardSummary(BaseModel):
+    id: UUID
+    name: str
+
+class BoardPinsSave(BaseModel):
     pins: list[Pin] = Field(default_factory=list)
 
 class UserCreate(BaseModel):

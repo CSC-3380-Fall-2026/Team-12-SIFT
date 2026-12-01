@@ -1,6 +1,8 @@
+
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException, UploadFile, File, Response, Depends
 from backend.app.schemas import UserCreate, Media
+
 from backend.app.users import (
     create_user,
     UserResponse,
@@ -11,6 +13,7 @@ from backend.app.users import (
     update_user_profile,
     update_user_password
 )
+
 from backend.app.annotations import (
     Annotation,
     AnnotationCreate,
@@ -20,8 +23,10 @@ from backend.app.annotations import (
     update_annotation,
     delete_annotation,
 )
+
 from backend.app.media import save_media, get_media, get_all_media
 from backend.app.ocr import extract_text
+
 from backend.app.quick_notes import (
     QuickNote,
     QuickNoteCreate,
@@ -31,6 +36,23 @@ from backend.app.quick_notes import (
     update_quick_note,
     delete_quick_note
 )
+
+from backend.app.schemas import(
+    UserCreate,
+    Media,
+    Workspace,
+    BoardCreate,
+    BoardSummary,
+    BoardPinsSave,
+)
+
+from backend.app.boards import(
+    create_board,
+    get_user_boards,
+    get_board,
+    save_board_pins,
+)
+
 from backend.app.auth import TokenResponse, create_access_token, get_current_user
 from psycopg.errors import UniqueViolation
 from uuid import UUID
@@ -224,3 +246,35 @@ def delete_quick_note_endpoint(note_id: int):
     if not deleted:
         raise HTTPException(status_code=404, detail="Error: Quick Note not found.")
     return {"message": "Confirmed: Quick Note deleted successfully."}
+
+
+#create a baord
+@app.post("/boards", response_model=BoardSummary, status_code=201)
+def create_board_endpoint(board_data: BoardCreate, current_user: UserResponse = Depends(get_current_user)):
+    name = board_data.name.strip()
+    if not name: 
+        raise HTTPException(status_code=400, detail="Board name cannot be empty")
+    return create_board(current_user.id, name)
+
+#get the boards of the user
+@app.get("/boards", response_model+list[BoardSummary])
+def get_boards_endpoint(current_user: UserResponse = Depends(get_current_user)):
+    return get_user_boards(current_user.id)
+
+#load the board and its pins
+@app.get("/boards/{board_id}", response_model=Workspace)
+def get_board_endpoint(board_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    board = get_board(board_id, current_user.id)
+    if board is None:
+        raise HTTPException(status_code=404, detail="Error: board Note not found.")
+    return board
+
+#saves pins to board
+@app.put("/boards/{board_id}/pins")
+def save_board_pins_endpoint(board_id: UUID, board_data: BoardPinsSave, current_user: UserResponse = Depends(get_current_user)):
+    saved = save_board_pins(board_id, current_user.id, board_data.pins)
+    if not saved:
+        raise HTTPException(status_code=404, detail="Error: board not found.")
+    return {"message": "pins saved succesfuly"}
+
+
