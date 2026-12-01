@@ -23,11 +23,12 @@ function App() {
           {/* public routes here */}
           <Route path="/mainhome" element={<MainHome />} />
           <Route path="/login" element={<Login />} />
+           <Route path="/workspace" element={<Workspace />} />
           <Route path="/register" element={<Register />} />
           {/* protected routes here (must have valid JWT session) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Home />} />
-            <Route path="/workspace" element={<Workspace />} />
+           
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
