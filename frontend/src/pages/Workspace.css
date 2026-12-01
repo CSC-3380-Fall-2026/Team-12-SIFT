@@ -281,7 +281,7 @@
 .side-menu{
     display: flex;
     flex-direction: column;
-    width: 40px;
+    width: 45px;
     flex-shrink: 0;
     box-sizing: border-box;
     padding: 12px 8px;
@@ -293,7 +293,7 @@
 
 /*side menu open formatting*/
 .side-menu-open{
-    width: 220px;
+    width: 250px;
     padding: 12px 8px;
     background-color: #527FAE;
 }
