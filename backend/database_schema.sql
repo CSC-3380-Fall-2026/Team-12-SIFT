@@ -36,3 +36,28 @@ CREATE TABLE IF NOT EXISTS quick_notes(
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+--workspaces storage table
+CREATE TABLE IF NOT EXISTS workspaces(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+--pins storage table
+CREATE TABLE IF NOT EXISTS pins(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, --here, deleting a board automatically deletes all its pins
+    item_type TEXT NOT NULL CHECK(item_type IN ('media', 'note')),
+    x DOUBLE PRECISION NOT NULL DEFAULT 0,
+    y DOUBLE PRECISION NOT NULL DEFAULT 0,
+    placed BOOLEAN NOT NULL DEFAULT FALSE, --tray versus corkboard
+    width DOUBLE PRECISION NOT NULL DEFAULT 185, --this matches the default pin width assigned in the JSX for this page
+    height DOUBLE PRECISION NOT NULL DEFAULT 130, --same reason as the above, consistent with the page JSX
+    media_id UUID REFERENCES media(id) on DELETE SET NULL,
+    note_content TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
