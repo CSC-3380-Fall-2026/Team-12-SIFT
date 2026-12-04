@@ -182,7 +182,7 @@ def delete_workspace_endpoint(workspace_id: UUID, current_user: UserResponse = D
     deleted = delete_workspace(workspace_id, current_user.id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Error: Workspace not found.")
-    return {"message": "Workspace detail successfully."}
+    return {"message": "Workspace deleted successfully."}
 
 # pin endpoints
 @app.post("/workspaces/{workspace_id}/pins", response_model=Pin, status_code=201)
