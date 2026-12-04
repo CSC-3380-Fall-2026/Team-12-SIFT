@@ -218,6 +218,7 @@ def update_pin(pin_id: UUID, user_id: UUID, update: PinUpdate) -> Pin | None:
                     pin_id,
                 ),
             )
+            # get single row
             updated_row = cursor.fetchone()
             if updated_row is None:
                 return None

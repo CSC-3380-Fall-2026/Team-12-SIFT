@@ -1,6 +1,17 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException, UploadFile, File, Response, Depends
-from backend.app.schemas import UserCreate, Media
+from backend.app.schemas import (
+    UserCreate,
+    Media,
+    Workspace,
+    WorkspaceCreate,
+    WorkspaceUpdate,
+    WorkspaceSummary,
+    Pin,
+    PinCreate,
+    PinUpdate
+)
+
 from backend.app.users import (
     create_user,
     UserResponse,
@@ -11,6 +22,7 @@ from backend.app.users import (
     update_user_profile,
     update_user_password
 )
+
 from backend.app.annotations import (
     Annotation,
     AnnotationCreate,
@@ -20,7 +32,8 @@ from backend.app.annotations import (
     update_annotation,
     delete_annotation,
 )
-from backend.app.media import save_media, get_media, get_all_media
+
+from backend.app.media import save_media, get_media, get_all_media, delete_media
 from backend.app.ocr import extract_text
 from backend.app.quick_notes import (
     QuickNote,
@@ -31,8 +44,20 @@ from backend.app.quick_notes import (
     update_quick_note,
     delete_quick_note
 )
+
+from backend.app.workspaces import (
+    create_workspace,
+    get_workspaces,
+    get_workspace,
+    update_workspace,
+    delete_workspace,
+    create_pin,
+    update_pin,
+    delete_pin
+)
+
 from backend.app.auth import TokenResponse, create_access_token, get_current_user
-from psycopg.errors import UniqueViolation
+from psycopg.errors import UniqueViolation, ForeignKeyViolation
 from uuid import UUID
 
 # load env variables
@@ -98,6 +123,13 @@ def get_media_endpoint(media_id: UUID):
         media_type=media.content_type,
     )
 
+@app.delete("/media/{media_id}")
+def delete_media_endpoint(media_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_media(media_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Warning: Media not found.")
+    return {"message": "Media deleted successfully."}
+
 # ocr endpoint
 @app.post("/media/{media_id}/ocr")
 async def extract_text_endpoint(media_id: UUID):
@@ -115,6 +147,72 @@ async def extract_text_endpoint(media_id: UUID):
         "filename": media.filename,
         "extracted_text": extracted_text
     }
+
+# workspace endpoints
+@app.post("/workspaces", response_model=Workspace, status_code=201)
+def create_workspace_endpoint(workspace: WorkspaceCreate, current_user: UserResponse = Depends(get_current_user)):
+    name_cleaned = workspace.name.strip()
+    if not name_cleaned:
+        raise HTTPException(status_code=400, detail="Warning: Workspace name cannot be blank.")
+    return create_workspace(current_user.id, name_cleaned)
+
+@app.get("/workspaces", response_model=list[WorkspaceSummary])
+def get_workspaces_endpoint(current_user: UserResponse = Depends(get_current_user)):
+    return get_workspaces(current_user.id)
+
+@app.get("/workspaces/{workspace_id}", response_model=Workspace)
+def get_workspace_endpoint(workspace_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    workspace = get_workspace(workspace_id, current_user.id)
+    if workspace is None:
+        raise HTTPException(status_code=404, detail="Warning: Workspace not found.")
+    return workspace
+
+@app.patch("/workspaces/{workspace_id}", response_model=WorkspaceSummary)
+def update_workspace_endpoint(workspace_id: UUID, update: WorkspaceUpdate, current_user: UserResponse = Depends(get_current_user)):
+    name_cleaned = update.name.strip()
+    if not name_cleaned:
+        raise HTTPException(status_code=400, detail="Warning: Workspace name cannot be blank.")
+    updated = update_workspace(workspace_id, current_user.id, name_cleaned)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Error: Workspace not found.")
+    return updated
+
+@app.delete("/workspaces/{workspace_id}")
+def delete_workspace_endpoint(workspace_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_workspace(workspace_id, current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Error: Workspace not found.")
+    return {"message": "Workspace detail successfully."}
+
+# pin endpoints
+@app.post("/workspaces/{workspace_id}/pins", response_model=Pin, status_code=201)
+def create_pin_endpoint(workspace_id: UUID, pin: PinCreate, current_user: UserResponse = Depends(get_current_user)):
+    try:
+        created = create_pin(workspace_id, current_user.id, pin)
+    except ForeignKeyViolation:
+        raise HTTPException(status_code=404, detail="Error: Media not found.")
+    if created is None:
+        raise HTTPException(status_code=404, detail="Error: Workspace not found.")
+    return created
+
+@app.patch("/pins/{pin_id}", response_model=Pin)
+def update_pin_endpoint(pin_id: UUID, update: PinUpdate, current_user: UserResponse = Depends(get_current_user)):
+    try:
+        updated = update_pin(pin_id, current_user.id, update)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Error:" + str(e))
+    except ForeignKeyViolation:
+        raise HTTPException(status_code=404, detail="Error: Media not found.")
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Error: Pin not found.")
+    return updated
+
+@app.delete("/pins/{pin_id}")
+def delete_pin_endpoint(pin_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_pin(pin_id, current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Error: Pin not found.")
+    return {"message": "Pin deleted successfully."}
 
 # annotation endpoints
 @app.post("/annotations", response_model=Annotation, status_code=201)
