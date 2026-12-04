@@ -75,3 +75,20 @@ def get_all_media() -> list[Media]:
                 )
                 for row in rows
             ]
+
+# this function allows psql to tell you whether a row actually existed
+# and was succesfully deleted
+# any pins that reference this media automatically have their media id set to null
+# because of the ON DELETE SET NULL in the dedicated SQL file
+def delete_media(media_id: UUID) -> bool:
+    with get_db_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM media
+                WHERE id = %s
+                RETURNING id
+                """,
+                (media_id,)
+            )
+            return cursor.fetchone() is not None
