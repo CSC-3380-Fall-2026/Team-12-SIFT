@@ -152,12 +152,76 @@ def create_pin(workspace_id: UUID, user_id: UUID, pin: PinCreate) -> Pin | None:
             )
             return row_to_pin(row)
 
-def update_pin():
+def update_pin(pin_id: UUID, user_id: UUID, update: PinUpdate) -> Pin | None:
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-
+                """
+                SELECT pins.id, pins.item_type, pins.x, pins.y, pins.placed, pins.width, pins.height, pins.media_id, pins.note_content
+                FROM pins
+                JOIN workspaces
+                ON pins.workspace_id = workspaces.id
+                WHERE pins.id = %s AND workspaces.user_id = %s
+                """,
+                (pin_id, user_id,)
             )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+
+            item_type = update.item_type if update.item_type is not None else row[1]
+            x = update.x if update.x is not None else row[2]
+            y = update.y if update.y is not None else row[3]
+            placed = update.placed if update.placed is not None else row[4]
+            width = update.width if update.width is not None else row[5]
+            height = update.height if update.height is not None else row[6]
+            media_id = update.media_id if media_id is not None else row[7]
+            note_content = update.note_content if note_content is not None else row[8]
+
+            if update.item_type == "note":
+                media_id = None
+            elif update.item_type == "media":
+                note_content = None
+
+            updated_pin = Pin(
+                id=row[0],
+                item_type=item_type,
+                x=x, y=y, placed=placed,
+                width=width, height=height,
+                media_id=media_id,
+                note_content=note_content,
+            )
+
+            cursor.execute(
+                """
+                UPDATE pins
+                SET
+                    item_type = %s,
+                    x = %s, y = %s,
+                    placed = %s,
+                    width = %s, height = %s,
+                    media_id = %s,
+                    note_content = %s,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = %s
+                RETURNING id, item_type, x, y, placed, width, height, media_id, note_content
+                """,
+                (
+                    updated_pin.item_type,
+                    updated_pin.x,
+                    updated_pin.y,
+                    updated_pin.placed,
+                    updated_pin.width,
+                    updated_pin.height,
+                    updated_pin.media_id,
+                    updated_pin.note_content,
+                    pin_id,
+                ),
+            )
+            updated_row = cursor.fetchone()
+            if updated_row is None:
+                return None
+            return row_to_pin(updated_row)
 
 def delete_pin(pin_id: UUID, user_id: UUID) -> bool:
     with get_db_connection() as connection:
