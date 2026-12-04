@@ -130,11 +130,47 @@ def create_pin(workspace_id: UUID, user_id: UUID, pin: PinCreate) -> Pin | None:
                 """,
                 (workspace_id, user_id)
             )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+            cursor.execute(
+                """
+                INSERT INTO pins (workspace_id, item_type, x, y, placed, width, height, media_id, note_content)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, item_type, x, y, placed, width, height, media_id, note_content
+                """,
+                (workspace_id, pin.item_type, pin.x, pin.y, pin.placed, pin.width, pin.height, pin.media_id, pin.note_content)
+            )
+            row = cursor.fetchone()
+            cursor.execute(
+                """
+                UPDATE workspaces
+                SET updated_at = CURRENT_TIMESTAMP
+                WHERE id = %s
+                """,
+                (workspace_id,)
+            )
+            return row_to_pin(row)
 
 def update_pin():
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
+            cursor.execute(
 
-def delete_pin():
+            )
+
+def delete_pin(pin_id: UUID, user_id: UUID) -> bool:
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM pins
+                USING workspaces
+                WHERE pins.workspace_id = workspaces.id AND pins.id = %s AND workspaces.user_id = %s
+                RETURNING pins.id
+                """,
+                (pin_id, user_id)
+            )
+            # get single row
+            deleted_row = cursor.fetchone()
+            return deleted_row is not None
