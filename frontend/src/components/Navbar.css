@@ -1,5 +1,3 @@
-
-
 /*the actual blue bar across the top*/
 .site-navbar{
     width: 100%;
@@ -7,12 +5,11 @@
     flex-shrink: 0;
     padding: 0 23px;
     box-sizing: border-box;
-
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     display: flex;
     justify-content: space-between;
     align-items: center;
     background-color: #527FAE;
-
     position: relative;
     z-index: 100;
 }
@@ -26,16 +23,22 @@
 
 /*font stuff for navbar*/
 .site-navbar a{
-    color: #172F4D;
+    color: #F7F3ED;
     font-weight: 600;
     font-size: 16px;
+    text-decoration: none;
 }
 
 /*the formatting for the welcome user message within My Boards*/
 .site-navbar-welcome{
-    color: #172F4D;
+    color: #F7F3ED;
     font-weight: 600;
     font-size: 20px;
+    text-decoration: none;
+}
+
+.site-navbar a:hover {
+    opacity: 0.85;
 }
 
 /*the logo formatting*/
