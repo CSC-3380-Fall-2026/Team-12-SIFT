@@ -1,5 +1,4 @@
 .HomeFooter {
-
   background-color: #527FAE;
   display: flex;
   justify-content: center;
@@ -12,10 +11,11 @@
 }
 
 .HomeFooter h3 {
-    
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #000000;
+    font-size: 14px;
+    font-weight: 500;
+    color: #F7F3ED;
     text-decoration: none;
+    gap: 8px;
 }

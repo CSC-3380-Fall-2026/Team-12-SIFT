@@ -5,8 +5,6 @@ import notepad from '../assets/notepad.png';
 import corkboard from '../assets/paper_cork.png';
 import stickyNote from '../assets/sticky_note.avif';
 
-
-
 export const MainHome = () => {
 
     return (
@@ -51,7 +49,7 @@ export const MainHome = () => {
                         <img src={corkboard} alt="Corkboard" className="corkboard" />
                         <div className="boardhome">
                             <h3>The goal of SIFT</h3>
-                            <p className="small-text2">Our ultimate goal is to make note-taking a more visual, connected, and efficient experience rather as opposed to a painful and mundane activity.</p>
+                            <p className="small-text2">Our ultimate goal is to make note-taking a more visual, connected, and efficient experience instead of a painful and mundane activity.</p>
                         </div>
                     </div>
                     <img src={greenCheck} alt="Green Check" className="green-check" />
