@@ -272,7 +272,7 @@ export function Workspace() {
         return(
             <div className="pin-media">
                 <strong>{mediaItem.filename}</strong>
-                <div>{mediaItem.filename}</div>
+                <div>{mediaItem.media_type}</div>
             </div>
         );
     };
@@ -817,7 +817,7 @@ export function Workspace() {
                                                 <li key={item.id}>
                                                     <button
                                                         type="button"
-                                                        className={rowClass}
+                                                        className={rowClass += ' media-row-chosen'}
                                                         onClick={() => setNewPinMediaId(item.id)}
                                                     >
                                                         <strong>{item.filename}</strong>
