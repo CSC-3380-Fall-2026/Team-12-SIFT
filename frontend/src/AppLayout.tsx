@@ -19,7 +19,10 @@ export function AppLayout(){
     //the different pages a person can be
     const isMyBoardsHome = location.pathname === "/";
     const isMainHome = location.pathname === "/mainhome";
-    const isWorkspace = location.pathname === "/workspace";
+    const isWorkspace = location.pathname === "/workspace" || location.pathname.startsWith("/workspace");
+    //the or statement in the isWorkspace variable is necessary because
+    //once boards open at /workspace/<uuid>, checking for only an exact "/workspace"
+    //would hide My Boards as well as the profile dropdown
     const isSettings = location.pathname === "/settings";
 
     return(
