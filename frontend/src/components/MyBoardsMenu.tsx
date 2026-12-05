@@ -1,26 +1,64 @@
-import { Link } from "react-router-dom"
-import "./MyBoardsMenu.css"
+import { useState } from "react";
+import { useNavigate } from "react-router-dom"
+import { url, useAuth } from "../context/AuthContext";
+import "./MyBoardsMenu.css";
 
 export function MyBoardsMenu() {
+
+    const navigate = useNavigate();
+    const { token } = useAuth();
+    const [isCreating, setIsCreating] = useState(false);
+    const [error, setError] = useState<string|null>(null);
+
+    async function handleCreateBoard(){
+        setError(null);
+        const name = window.prompt("Please pick a name for your new board:");
+        if(!name || !name.trim()){
+            return;
+        } // name cant be blank field
+        if(!token){ // if user isnt signed in
+            setError("You must be signed in to create a board.");
+            return;
+        }
+        setIsCreating(true);
+        try{
+            const response = await fetch(`${url}/workspaces`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ name: name.trim() }),
+            });
+            
+            if(response.status !== 201) {
+                const errorData = await response.text().catch(() => "");
+                throw new Error(
+                    errorData || `Error: Failed to create board (status ${response.status}).`
+                );
+            }
+
+            const created = await response.json();
+            if(!created?.id) {
+                throw new Error("Error: The server did not include a new board ID.");
+            }
+
+            navigate(`/workspace/${created.id}`);
+        } catch (e) {
+            setError(
+                e instanceof Error ? e.message : "Something went wrong creating the board. Please try again later."
+            );
+        } finally {
+            setIsCreating(false);
+        }
+    }
+
     return (
         <div className="my-boards-menu">
-
-            {/* Will need to be edited later when the features-
-            -required are added.
-            */}
-            <Link to="/workspace">
-                <p> Create New Board</p>
-            </Link>
-
-            <Link to="/workspace">
-                <p> Open Board</p>
-            </Link>
-
-            {/* The unworking sections for now.*/}
-            <p> Files</p>
-
-            <p> Delete</p>
-
+            <button type="button" onClick={handleCreateBoard} disabled={isCreating}>
+                {isCreating ? "Creating board, please wait..." : "Create New Board"}
+            </button>
+            {error && <p className="my-board-menu-error">{error}</p>}
         </div>
-    )
+    );
 }
