@@ -18,10 +18,11 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('../assets/6443928-large-corkboard-texture-or-background.jpg');
+    background-image: url('../assets/RegisterBackground.jpg');
     background-color: #dcb9a4f0;
     background-blend-mode:soft-light;
-    background-size: cover;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     background-position: center;
     filter: brightness(1.1) saturate(0.8);
     z-index: -1;
