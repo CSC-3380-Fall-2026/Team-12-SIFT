@@ -1,5 +1,6 @@
 --RENAME FOR ALL TABLES NOT JUST ANNOTATIONS
 
+--annotations table
 CREATE TABLE IF NOT EXISTS annotations (
     id SERIAL PRIMARY KEY,
     user_id TEXT NOT NULL,

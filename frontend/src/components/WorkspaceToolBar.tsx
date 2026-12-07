@@ -1,8 +1,8 @@
-
 import {
     Upload, Type, Pencil, Hand, MousePointer2
 } from 'lucide-react';
 
+// bottom toolbar for workspace editing tools
 export function WorkspaceNavbar() {
     return (
         <section className="editing-toolbar" aria-label="Editing tools">
