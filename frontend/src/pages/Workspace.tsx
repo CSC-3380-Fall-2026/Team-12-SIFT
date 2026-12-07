@@ -2,11 +2,9 @@ import { useState, useEffect, useRef} from 'react';
 import type { ChangeEvent, DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
-import './Workspace.css';
 import { url, useAuth } from '../context/AuthContext';
+import './Workspace.css';
 
-// create empty mediaItems folder as JavaScript array
-// point to note: backend integration will populate this later on
 type MediaItem = {
     id: string;
     media_type: 'image' | 'document';
@@ -535,6 +533,29 @@ export function Workspace() {
         event.preventDefault();
     }
 
+    //helper function for saving pins persistence
+    const persistPinLayout = async (pinId: string, updates: Partial<Pin>) => {
+        if(!token) return; // as always user needs to be signed in
+        try {
+            const response = await fetch(`${url}/pins/${pinId}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(updates),
+            });
+            const data = await response.json().catch(() => null);
+
+            if(!response.ok) {
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to save pin layout. Please try again."));
+                return;
+            }
+        } catch {
+            setWorkspaceError("Error: Failed to save pin layout. Please try again.");
+        }
+    };
+
     //places pin where dropped (when let go of mouse)
     const handleBoardDrop = (event: ReactDragEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -544,7 +565,7 @@ export function Workspace() {
 
         const pin = pins.find((item) => item.id === pinId);
 
-        if(!pin)return;
+        if(!pin) return;
 
         const boardBox = boardRef.current.getBoundingClientRect();
 
@@ -560,18 +581,24 @@ export function Workspace() {
                 pin.id === pinId ? {...pin, placed: true, x, y} : pin
             )
         );
+
+        // saves coordinates and location status to backend
+        persistPinLayout(pinId, { placed: true, x, y });
     };
 
     //places pin back into menu when moved appropriately
     const handleMenuDrop = (event: ReactDragEvent<HTMLElement>) => {
         event.preventDefault();
         const pinId = event.dataTransfer.getData('text/plain');
+        if(!pinId) return; // so that non-pin text/files dont send a patch request
 
         setPins((previousPins) =>
             previousPins.map((pin) =>
                 pin.id === pinId ? {...pin, placed: false} : pin
             )
-        );  
+        );
+
+        persistPinLayout(pinId, { placed: false });
     };
 
     //begin resizing pin
@@ -636,11 +663,24 @@ export function Workspace() {
 
     //ending the drag and 
     const handleResizePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+        const pinId = resizeStartRef.current?.pinId;
         resizeStartRef.current = null;
         setResizingPinId(null);
 
         if(event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+
+        if(pinId) {
+            const resizedPin = pins.find((item) => item.id === pinId);
+            if(resizedPin) {
+                persistPinLayout(pinId, {
+                    x: resizedPin.x,
+                    y: resizedPin.y,
+                    width: resizedPin.width,
+                    height: resizedPin.height,
+                });
+            }
         }
     };
 
