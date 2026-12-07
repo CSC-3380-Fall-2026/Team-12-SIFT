@@ -384,6 +384,15 @@
     cursor: pointer;
 }
 
+.editing-toolbar button.active {
+    background-color: #f0f0f0;
+}
+
+.editing-toolbar button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .editing-toolbar button:hover {
     background-color: #f0f0f0;
 }

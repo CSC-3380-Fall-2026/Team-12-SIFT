@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef} from 'react';
 import type { ChangeEvent, DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
+import { WorkspaceToolbar } from '../components/WorkspaceToolBar';
+import type { Tool } from '../components/WorkspaceToolBar'
 import { url, useAuth } from '../context/AuthContext';
 import './Workspace.css';
 
@@ -69,7 +70,7 @@ export function Workspace() {
     //different menu bools
     const [isSideMenuOpen, setIsSideMenuOpen] = useState<boolean>(false);
     //darkmode bool
-    const [showCharCount, setShowCharCount] = useState<boolean>(true);
+    const [showCharCount] = useState<boolean>(true);
 
     //pins on the board vs menu, dragging process, board handle
     const [pins, setPins] = useState<Pin[]> ([]);
@@ -90,7 +91,7 @@ export function Workspace() {
 
     //selecting a pin
     const[selectedPinId, setSelectedPinId] = useState<string | null>(null);
-    const[pinActionMode, setPinActionMode] = useState<'edit' | 'delete' | null>(null);
+    const[activeTool, setactiveTool] = useState<Tool>(null);
 
     //editing
     const [isEditingPin, setIsEditingPin] = useState(false);
@@ -340,6 +341,7 @@ export function Workspace() {
     const closePinMenu = () => {
         setIsAddPinOpen(false);
         setIsEditingPin(false);
+        setSelectedPinId(null);
 
         setNewPinNote('');
         setNewPinMediaId('');
@@ -498,21 +500,25 @@ export function Workspace() {
         if(!pin) return;
 
         //edit
-        if(pinActionMode === 'edit'){
+        if(activeTool === 'edit'){
             handleEditPin(pinId);
-            setPinActionMode(null);
+            setactiveTool(null);
             return;
         }
 
         //delete
-        if(pinActionMode === 'delete'){
+        if(activeTool === 'delete'){
             handleDeletePin(pinId);
-            setPinActionMode(null);
+            setactiveTool(null);
             return;
         }
 
-        //default
-        setSelectedPinId(pinId);
+        //ocr
+        if (activeTool === 'ocr') {
+            //handleExtractText(pin);
+            setactiveTool(null);
+            return;
+        }
     };
 
     //pin is dragged pt 1
@@ -727,7 +733,13 @@ export function Workspace() {
                 })}
 
                 {/*navbar obv*/}
-                <WorkspaceNavbar />
+                <WorkspaceToolbar 
+                    activeTool={activeTool}
+                    onToolChange={setactiveTool}
+                    canExtractText={false}
+                    onExtractText={() => {}}
+                    isExtracting={false}
+                />
                 </div>
             
             {/*sliding menu*/}
@@ -764,36 +776,6 @@ export function Workspace() {
                                 onClick={openAddPin}
                             >
                                 Add Pin
-                            </button>
-
-                            {/*edit with logic to press button then choose pin to edit*/}
-                            <button
-                                type="button"
-                                className={`add-pin-button ${ 
-                                    pinActionMode === 'edit' ? 'active' : ''
-                                }`}
-                                onClick={() =>
-                                    setPinActionMode(
-                                        pinActionMode === 'edit' ? null : 'edit'
-                                    )
-                                }
-                            >
-                                Edit Pin
-                            </button>
-
-                            {/*delete with logic same as edit*/}
-                            <button
-                                type="button"
-                                className={`add-pin-button ${ 
-                                    pinActionMode === 'delete' ? 'active' : ''
-                                }`}
-                                onClick={() =>
-                                    setPinActionMode(
-                                        pinActionMode === 'delete' ? null : 'delete'
-                                    )
-                                }
-                            >
-                                Delete Pin
                             </button>
 
                             {/*I THINK THIS IS WHERE TO HILIGHT*/}
