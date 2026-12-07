@@ -4,6 +4,7 @@ import greenCheck from '../assets/green_check.webp';
 import notepad from '../assets/notepad.png';
 import corkboard from '../assets/paper_cork.png';
 import stickyNote from '../assets/sticky_note.avif';
+import siftlogotitle from '../assets/sift_logo_with_title.png';
 
 export const MainHome = () => {
 
@@ -15,7 +16,8 @@ export const MainHome = () => {
                 <div className="first-sign-wrapper">
                     <img src={ropeSign} alt="Rope Sign" className="rope-sign" />
                     <div className="main-text">
-                        <h1 className="main-text-appear">SIFT</h1>
+                        <img src={siftlogotitle} alt="SIFT Logo" className="sift-logo-title" />
+                        {/* <h1 className="main-text-appear">SIFT</h1> */}
                     </div>
                 </div>
             </div>
@@ -49,7 +51,7 @@ export const MainHome = () => {
                         <img src={corkboard} alt="Corkboard" className="corkboard" />
                         <div className="boardhome">
                             <h3>The goal of SIFT</h3>
-                            <p className="small-text2">Our ultimate goal is to make note-taking a more visual, connected, and efficient experience instead of a painful and mundane activity.</p>
+                            <p className="small-text3">Our ultimate goal is to make note-taking a more visual, connected, and efficient experience instead of a painful and mundane activity.</p>
                         </div>
                     </div>
                     <img src={greenCheck} alt="Green Check" className="green-check" />

@@ -48,6 +48,15 @@
     display: block;
 }
 
+.sift-logo-title{
+    max-width: 235px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    margin-top: -50px;
+    width: 100%;
+}
+
 .first-sign-wrapper{
     position: relative;
     display: inline-block;
@@ -78,15 +87,25 @@
 .boardhome{
     color: #172F4D;
     position: absolute;
-    inset: 14% 12%;
+    bottom: 13%;
+    left: 27%;
+    right: 27%;
+    width: auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     background-size: cover;
     box-sizing: border-box;
-    padding: 12px;
-    gap: 10px;
+    top: 13%;
+    padding: 16px 18px;
+    gap: 12px;
+    
+}
+
+.boardhome h3{
+
+    font-size: 22px;
 }
 
 .notepad{
@@ -121,15 +140,24 @@
 }
 
 .small-text{
-    font-size: 20px;
+    font-size: clamp(14px, 1.8vw, 19px);
     margin: 0;
     padding: 0;
     line-height: 1.5;
     text-align: center;
+    width: 100%;
 }
 
 .small-text2{
-    font-size: 18px;
+    font-size: clamp(12px, 1.4vw, 17px);
+    margin: 0;
+    padding: 0;
+    margin-top: -15px;
+    line-height: 1.5;
+    text-align: center;
+}
+.small-text3{
+    font-size: clamp(12px, 1.4vw, 18px);
     margin: 0;
     padding: 0;
     line-height: 1.5;
