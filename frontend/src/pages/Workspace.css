@@ -258,6 +258,11 @@
     cursor: pointer;
 }
 
+.media-row-chosen {
+    background-color: #d9e6f2;
+    font-weight: 600;
+}
+
 /*wholeeee workspace*/
 .workspace{
     display: flex;

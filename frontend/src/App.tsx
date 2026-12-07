@@ -28,6 +28,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Home />} />
             <Route path="/workspace" element={<Workspace />} />
+            <Route path="/workspace/:workspaceId" element={<Workspace />} /> {/*allows passing psql workspace id into the url*/}
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>

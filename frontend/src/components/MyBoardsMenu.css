@@ -12,12 +12,28 @@
     border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.my-boards-menu button {
+    cursor: pointer;
+    text-align: left;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #F7F3ED;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.my-boards-menu button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
 .my-boards-menu p {
     font-size: 16px;
     font-weight: 600;
     margin: 0;
     color: #F7F3ED;
-    padding: 10px 12px;
     border-radius: 6px;
     transition: background-color 0.15s ease;
 }
@@ -30,6 +46,13 @@
     transition: background-color 0.15s ease;
 }
 
-.my-boards-menu:hover {
+.my-boards-menu a:hover {
     background-color: rgba(255, 255, 255, 0.15);
+}
+
+.my-boards-menu-error {
+    color: #fee2e2;
+    font-size: 13px;
+    padding: 0 12px;
+    margin: 0;
 }

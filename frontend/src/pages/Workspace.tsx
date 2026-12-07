@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef} from 'react';
 import type { ChangeEvent, DragEvent as ReactDragEvent, PointerEvent as ReactPointerEvent} from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { WorkspaceNavbar } from '../components/WorkspaceToolBar';
+import { url, useAuth } from '../context/AuthContext';
 import './Workspace.css';
-import { url } from '../context/AuthContext';
 
-// create empty mediaItems folder as JavaScript array
-// point to note: backend integration will populate this later on
 type MediaItem = {
     id: string;
     media_type: 'image' | 'document';
@@ -30,11 +29,11 @@ type Pin = {
 const clamp = (value:number, min:number, max:number) =>
     Math.min(Math.max(value, min), max);
 
-const  MIN_PIN_WIDTH =120;
-const  MIN_PIN_HEIGHT =80;
+const MIN_PIN_WIDTH = 120;
+const MIN_PIN_HEIGHT = 80;
 
-const DEFAULT_PIN_WIDTH =185;
-const DEFAULT_PIN_HEIGHT =130;
+const DEFAULT_PIN_WIDTH = 185;
+const DEFAULT_PIN_HEIGHT = 130;
 
 const extractErrorMsg = (data: unknown, fallback: string): string => {
     if(
@@ -47,15 +46,23 @@ const extractErrorMsg = (data: unknown, fallback: string): string => {
 };
 
 type ResizeStart = {
-        pinId: string;
-        pointerX: number;
-        pointerY: number;
-        width: number;
-        height: number;
-    };
-
+    pinId: string;
+    pointerX: number;
+    pointerY: number;
+    width: number;
+    height: number;
+};
 
 export function Workspace() {
+
+    const { workspaceId } = useParams<{ workspaceId: string}>();
+    const navigate = useNavigate();
+    const { token } = useAuth();
+
+    const [workspaceName, setWorkspaceName] = useState("Workspace");
+    const [workspaceLoading, setWorkspaceLoading] = useState(true);
+    const [workspaceError, setWorkspaceError] = useState<string|null>(null);
+
     // Stores the text entered by the user in the note editor.
     // React updates the screen whenever this value changes.
     const [noteText, setNoteText] = useState<string>('');
@@ -91,6 +98,46 @@ export function Workspace() {
     //sizing pins
     const [resizingPinId, setResizingPinId] = useState<string | null>(null);
     const resizeStartRef = useRef<ResizeStart | null>(null);
+
+    useEffect(() => {
+        if (!workspaceId){
+            navigate("/"); // redirect back to the home page
+            return;
+        }
+        if (!token){
+            setWorkspaceLoading(false); // cant load if the user isnt logged in
+            return;
+        }
+
+        const loadWorkspace = async () => {
+            setWorkspaceLoading(true);
+            setWorkspaceError(null);
+            try {
+                const response = await fetch(`${url}/workspaces/${workspaceId}`, {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+                const data = await response.json().catch(() => null);
+
+                if(!response.ok){
+                    setWorkspaceError(extractErrorMsg(data, "Error: Failed to load workspace. Please try again."));
+                    return;
+                }
+
+                if(data) {
+                    setWorkspaceName(data.name ?? "Workspace");
+                    setPins(Array.isArray(data.pins) ? data.pins: []);
+                }
+            } catch {
+                    setWorkspaceError("Error: Failed to load workspace. Please try again.");
+            } finally {
+                setWorkspaceLoading(false);
+            }
+        };
+        loadWorkspace();
+    }, [workspaceId, token, navigate]);
 
     // each quick note has an id from the database as well as its saved text
     type QuickNote = {
@@ -272,7 +319,7 @@ export function Workspace() {
         return(
             <div className="pin-media">
                 <strong>{mediaItem.filename}</strong>
-                <div>{mediaItem.filename}</div>
+                <div>{mediaItem.media_type}</div>
             </div>
         );
     };
@@ -299,23 +346,40 @@ export function Workspace() {
         setUploadError(null);
     };
 
-    //builds and adds pin with a temp id
-    const handleAddPin = () => {
-        const newPin: Pin = {
-            id: crypto.randomUUID(),
-            item_type: newPinType,
-            x: 0,
-            y: 0,
-            media_id: newPinType === 'media' ? newPinMediaId: null,
-            note_content: newPinType === 'note' ? newPinNote : null,
-            placed: false,
-            width: DEFAULT_PIN_WIDTH,
-            height: DEFAULT_PIN_HEIGHT,
-        };
-
-        setPins((previousPins) => [...previousPins, newPin]);
-        
-        closePinMenu();
+    // signed in user is able to add pin
+    const handleAddPin = async () => {
+        if(!workspaceId || !token){
+            return; // nothing  gets done without user sign in
+        }
+        setWorkspaceError(null);
+        try {
+            const response = await fetch(`${url}/workspaces/${workspaceId}/pins`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    item_type: newPinType,
+                    x: 0, y: 0, placed: false,
+                    width: DEFAULT_PIN_WIDTH,
+                    height: DEFAULT_PIN_HEIGHT,
+                    media_id: newPinType === 'media' ? newPinMediaId : null,
+                    note_content: newPinType === 'note' ? newPinNote : null,
+                }),
+            });
+            const data = await response.json().catch(()=>null);
+            if(!response.ok) {
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to create pin. Please try again."));
+                return;
+            }
+            if(data){
+                setPins((prev) => [...prev, data]);
+            }
+            closePinMenu();
+        } catch {
+            setWorkspaceError("Error: Failed to create pin. Please try again.");
+        }
     };
 
         //media
@@ -368,35 +432,62 @@ export function Workspace() {
         setSelectedPinId(pinId);
     };
 
-    const handleSavePin = () => {
-        if (!selectedPinId || !canAddPin) return;
-
-        setPins((previousPins) =>
-            previousPins.map((pin) =>
-                pin.id === selectedPinId
-                ? {...pin,
+    // updates a pin
+    const handleSavePin = async () => {
+        if (!selectedPinId || !canAddPin || !token) return;
+        setWorkspaceError(null);
+        try{
+            const response = await fetch(`${url}/pins/${selectedPinId}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
                     item_type: newPinType,
                     note_content: newPinType === 'note' ? newPinNote : null,
                     media_id: newPinType === 'media' ? newPinMediaId : null,
-                }
-                :pin
-            )
-        );
-        closePinMenu();
-        setSelectedPinId(null);
+                }),
+            });
+            const data = await response.json().catch(() => null);
+            if(!response.ok) {
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to update pin. Please try again."));
+                return;
+            }
+            if (data) {
+                setPins((previousPins) => previousPins.map((pin) => (pin.id === selectedPinId ? data : pin)));
+            }
+
+            closePinMenu();
+            setSelectedPinId(null);
+        } catch {
+            setWorkspaceError("Error: Failed to update pin. Please try again.");
+        }
     };
 
     //deletes a pin
-    const handleDeletePin = (pinId: string) => {
+    const handleDeletePin = async (pinId: string) => {
         const confirmed = window.confirm('Are you sure?');
+        if(!confirmed || !token) return; // early exit
 
-        if(confirmed){
-            setPins((previousPins) =>
-                previousPins.filter((item) => item.id !== pinId)
-            );
+        setWorkspaceError(null);
+        try{
+            const response = await fetch(`${url}/pins/${pinId}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            if(!response.ok) {
+                const data = await response.json().catch(() => null);
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to delete pin. Please try again."));
+                return;
+            }
+            setPins((previousPins) => previousPins.filter((item) => item.id !== pinId));
+            setSelectedPinId(null);
+        } catch {
+            setWorkspaceError("Error: Failed to delete pin. Please try again.");
         }
-
-        setSelectedPinId(null);
     };
 
     //determines whether to edit or delete after clicking and the logic that follows each
@@ -442,6 +533,29 @@ export function Workspace() {
         event.preventDefault();
     }
 
+    //helper function for saving pins persistence
+    const persistPinLayout = async (pinId: string, updates: Partial<Pin>) => {
+        if(!token) return; // as always user needs to be signed in
+        try {
+            const response = await fetch(`${url}/pins/${pinId}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(updates),
+            });
+            const data = await response.json().catch(() => null);
+
+            if(!response.ok) {
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to save pin layout. Please try again."));
+                return;
+            }
+        } catch {
+            setWorkspaceError("Error: Failed to save pin layout. Please try again.");
+        }
+    };
+
     //places pin where dropped (when let go of mouse)
     const handleBoardDrop = (event: ReactDragEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -451,7 +565,7 @@ export function Workspace() {
 
         const pin = pins.find((item) => item.id === pinId);
 
-        if(!pin)return;
+        if(!pin) return;
 
         const boardBox = boardRef.current.getBoundingClientRect();
 
@@ -467,18 +581,24 @@ export function Workspace() {
                 pin.id === pinId ? {...pin, placed: true, x, y} : pin
             )
         );
+
+        // saves coordinates and location status to backend
+        persistPinLayout(pinId, { placed: true, x, y });
     };
 
     //places pin back into menu when moved appropriately
     const handleMenuDrop = (event: ReactDragEvent<HTMLElement>) => {
         event.preventDefault();
         const pinId = event.dataTransfer.getData('text/plain');
+        if(!pinId) return; // so that non-pin text/files dont send a patch request
 
         setPins((previousPins) =>
             previousPins.map((pin) =>
                 pin.id === pinId ? {...pin, placed: false} : pin
             )
-        );  
+        );
+
+        persistPinLayout(pinId, { placed: false });
     };
 
     //begin resizing pin
@@ -543,11 +663,24 @@ export function Workspace() {
 
     //ending the drag and 
     const handleResizePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+        const pinId = resizeStartRef.current?.pinId;
         resizeStartRef.current = null;
         setResizingPinId(null);
 
         if(event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+
+        if(pinId) {
+            const resizedPin = pins.find((item) => item.id === pinId);
+            if(resizedPin) {
+                persistPinLayout(pinId, {
+                    x: resizedPin.x,
+                    y: resizedPin.y,
+                    width: resizedPin.width,
+                    height: resizedPin.height,
+                });
+            }
         }
     };
 
@@ -617,7 +750,9 @@ export function Workspace() {
                 {/*content in the sliding menu*/}
                 {isSideMenuOpen &&(
                     <div className="side-menu-content">
-
+                        <h2>{workspaceName}</h2>
+                        {workspaceLoading && <p>Loading board, please wait...</p>}
+                        {workspaceError && <p className="media-error">{workspaceError}</p>}
                         {/*pin management, add edit delete*/}
                         <section className="pin-management">
                             <h2>Manage Pins</h2>
@@ -811,7 +946,7 @@ export function Workspace() {
                                     <ul className="media-picker">
                                         {mediaItems.map((item) => {
                                             let rowClass = 'media-row';
-                                            if(item.id === newPinMediaId) rowClass += 'media-row-chosen';
+                                            if(item.id === newPinMediaId) rowClass += ' media-row-chosen';
 
                                             return(
                                                 <li key={item.id}>
