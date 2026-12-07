@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from backend.app.database import get_db_connection
 
+# pydantic models for annotations
 class AnnotationCreate(BaseModel):
     user_id: str
     media_id: str
@@ -11,6 +12,12 @@ class AnnotationCreate(BaseModel):
 class Annotation(AnnotationCreate):
     id: int
 
+class AnnotationUpdate(BaseModel):
+    text: str = Field(min_length=1)
+    x: float
+    y: float
+
+# insert a new annotation and return it with its generated id
 def create_annotation(annotation: AnnotationCreate) -> Annotation:
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
@@ -32,6 +39,7 @@ def create_annotation(annotation: AnnotationCreate) -> Annotation:
             annotation_id = cursor.fetchone()[0]
     return Annotation(id=annotation_id, **annotation.model_dump())
 
+# get all annotations for a given media item
 def get_annotations(media_id: str) -> list[Annotation]:
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
@@ -58,11 +66,8 @@ def get_annotations(media_id: str) -> list[Annotation]:
         )
         for row in rows
     ]
-class AnnotationUpdate(BaseModel):
-    text: str = Field(min_length=1)
-    x: float
-    y: float
 
+# update an annotation's text and position, or return None if it doesn't exist
 def update_annotation(
     annotation_id: int,
     update: AnnotationUpdate,
@@ -98,6 +103,7 @@ def update_annotation(
         y=row[5],
     )
 
+# delete an annotation by id, returns True if a row was removed
 def delete_annotation(annotation_id: int) -> bool:
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
