@@ -164,7 +164,7 @@ export function Workspace() {
             setQuickNotesLoading(true);
             setQuickNotesError(null);
             try {
-                const response = await fetch('http://127.0.0.1:8000/quick-notes');
+                const response = await fetch(`${url}/quick-notes`);
                 if (!response.ok) {
                     throw new Error('Error: Failed to fetch Quick Notes.');
                 }
@@ -191,7 +191,7 @@ export function Workspace() {
             setMediaError(null); //clear old errors
 
             try{
-                const response = await fetch('http://127.0.0.1:8000/media'); //ask backend
+                const response = await fetch(`${url}/media`); //ask backend
                 if(!response.ok){ //if it answers wrong or fails
                     throw new Error('failed to fetch');
                 }
@@ -207,7 +207,7 @@ export function Workspace() {
 
     // creates a blank quick note and adds it to the array
     const addQuickNote = async () => {
-        const response = await fetch('http://127.0.0.1:8000/quick-notes', {
+        const response = await fetch(`${url}/quick-notes`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: '' })
@@ -234,7 +234,7 @@ export function Workspace() {
 
     // saves the edited note to db after user leaves textarea
     const saveQuickNote = async (id: number, text: string) => {
-        const response = await fetch(`http://127.0.0.1:8000/quick-notes/${id}`, {
+        const response = await fetch(`${url}/quick-notes/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: text })
@@ -246,7 +246,7 @@ export function Workspace() {
 
     // deletes from both db and page the selected note
     const deleteQuickNote = async (id: number) => {
-        const response = await fetch(`http://127.0.0.1:8000/quick-notes/${id}`, {
+        const response = await fetch(`${url}/quick-notes/${id}`, {
             method: 'DELETE'
         });
         if (response.ok) {
