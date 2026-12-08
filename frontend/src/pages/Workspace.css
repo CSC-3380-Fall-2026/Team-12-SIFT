@@ -97,6 +97,10 @@
     pointer-events: none;
 }
 
+.board-tool-active .pin-document iframe{
+    pointer-events: none;
+}
+
 /*pin management stuff*/
 .pin-management{
     display: flex;
@@ -412,5 +416,3 @@
 .editing-toolbar button:hover {
     background-color: #f0f0f0;
 }
-
-
