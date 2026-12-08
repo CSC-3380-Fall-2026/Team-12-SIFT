@@ -1,10 +1,7 @@
 from uuid import UUID
 from backend.app.database import get_db_connection
-from backend.app.schemas import (
-    Workspace,
-    WorkspaceSummary,
-    Pin, PinCreate, PinUpdate
-)
+from backend.app.schemas import (Workspace, WorkspaceSummary, Pin, PinCreate, PinUpdate, Stroke, StrokeCreate)
+from psycopg.types.json import Jsonb
 
 # small helper function to build a Pin from postgresql db row
 # assumes that all pin queries select in this column order 
@@ -16,6 +13,12 @@ def row_to_pin(row):
         placed=row[4],
         width=row[5], height=row[6],
         media_id=row[7], note_content=row[8]
+    )
+
+def row_to_stroke(row):
+    return Stroke(
+        id=row[0], 
+        points=row[1]
     )
 
 # workspace functions (create one, access all, access single, update, and delete workspace)
@@ -82,7 +85,20 @@ def get_workspace(workspace_id: UUID, user_id: UUID) -> Workspace | None:
             )
             pin_rows = cursor.fetchall()
             pins = [row_to_pin(row) for row in pin_rows]
-            return Workspace(id=workspace_row[0], name=workspace_row[1], pins=pins)
+
+            cursor.execute(
+                """
+                SELECT id, points
+                FROM strokes
+                WHERE workspace_id = %s
+                ORDER BY created_at ASC;
+                """,
+                (workspace_id,)
+            )
+            stroke_rows = cursor.fetchall()
+            strokes = [row_to_stroke(row) for row in stroke_rows]
+
+            return Workspace(id=workspace_row[0], name=workspace_row[1], pins=pins, strokes=strokes)
 
 def update_workspace(workspace_id: UUID, user_id: UUID, name: str) -> WorkspaceSummary | None:
     with get_db_connection() as connection:
@@ -239,3 +255,45 @@ def delete_pin(pin_id: UUID, user_id: UUID) -> bool:
             # get single row
             deleted_row = cursor.fetchone()
             return deleted_row is not None
+
+#stroke functions
+def create_stroke(workspace_id: UUID, user_id: UUID, stroke: StrokeCreate) -> Stroke | None:
+    with get_db_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id FROM workspace WHERE id = %s AND user_id = %s",
+                (workspace_id, user_id)
+            )
+            if cursor.fetchone() is None:
+                return None
+            points = [point.model_dump() for point in stroke.points]
+            cursor.execute(
+                """
+                INSERT INTO strokes (workspace_id, points)
+                VALUES (%s, %s)
+                RETURNING id, points
+                """,
+                (workspace_id, Jsonb(points))
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise RunTimeError("unable to save drawing")
+            cursor.execute(
+                "UPDATE workspaces SET updated_at = CURRENT_TIMESTAMP WHERE id = %s",
+                (workspace_id,)
+            )
+            return row_to_stroke(row)
+
+def delete_stroke(stroke_id: UUID, user_id: UUID) -> bool:
+    with get_db_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM strokes
+                USING workspaces
+                WHERE strokes.workspace_id = workspaces.id AND strokes.id = %s AND workspaces.user_id = %s
+                RETURNING strokes.id
+                """,
+                (stroke_id, user_id)
+            )
+            return cursor.fetchone() is not None

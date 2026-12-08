@@ -50,11 +50,23 @@ class Pin(BaseModel):
                 raise ValueError("note pins cannot have media ids")
         return self
 
+class Point(BaseModel):
+    x: float
+    y: float
+
+class StrokeCreate(BaseModel):
+    points: list[Point] = Field(min_length=2, max_length=5000)
+
+class Stroke(BaseModel):
+    id: UUID
+    points: list[Point]
+
 #a class for a workspace that has a name, id, and consists of pins in a list
 class Workspace(BaseModel):
     id: UUID
     name: str
     pins: list[Pin] = Field(default_factory=list)
+    strokes: list[Stroke] = Field(default_factory=list)
 
 class WorkspaceCreate(BaseModel):
     name: str = Field(min_length=1)

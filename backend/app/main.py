@@ -9,7 +9,9 @@ from backend.app.schemas import (
     WorkspaceSummary,
     Pin,
     PinCreate,
-    PinUpdate
+    PinUpdate,
+    Stroke,
+    StrokeCreate
 )
 
 from backend.app.users import (
@@ -53,7 +55,9 @@ from backend.app.workspaces import (
     delete_workspace,
     create_pin,
     update_pin,
-    delete_pin
+    delete_pin,
+    create_stroke,
+    delete_stroke
 )
 
 from backend.app.auth import TokenResponse, create_access_token, get_current_user
@@ -195,6 +199,7 @@ def create_pin_endpoint(workspace_id: UUID, pin: PinCreate, current_user: UserRe
         raise HTTPException(status_code=404, detail="Error: Workspace not found.")
     return created
 
+#pin endpoints
 @app.patch("/pins/{pin_id}", response_model=Pin)
 def update_pin_endpoint(pin_id: UUID, update: PinUpdate, current_user: UserResponse = Depends(get_current_user)):
     try:
@@ -213,6 +218,21 @@ def delete_pin_endpoint(pin_id: UUID, current_user: UserResponse = Depends(get_c
     if not deleted:
         raise HTTPException(status_code=404, detail="Error: Pin not found.")
     return {"message": "Pin deleted successfully."}
+
+#drawing endpoints
+@app.post("/workspaces/{workspace_id}/strokes", response_model=Stroke, status_code=201)
+def create_stroke_endpoint(workspace_id: UUID, stroke: StrokeCreate, current_user: UserResponse = Depends(get_current_user)):
+    created = create_stroke(workspace_id, current_user.id, stroke)
+    if created is None:
+        raise HTTPException(status_code=404, detail="workspace not found")
+    return created
+
+@app.delete("/strokes/{stroke_id}")
+def delete_stroke_endpoint(stroke_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_stroke(stroke_id, current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="stroke not found")
+    return{"message": "stroke delted successfully"}
 
 # annotation endpoints
 @app.post("/annotations", response_model=Annotation, status_code=201)

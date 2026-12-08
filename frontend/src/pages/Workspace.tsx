@@ -57,7 +57,7 @@ type ResizeStart = {
 
 //drawing, a stroke is a list of points to make a line
 type Point = { x: number; y: number };
-type Stroke = Point[];
+type Stroke = { id: string; points: Point[] };
 
 export function Workspace() {
 
@@ -104,7 +104,7 @@ export function Workspace() {
 
     //drawing
     const [strokes, setStrokes] = useState<Stroke[]>([]); //finished lines
-    const [currentStroke, setCurrentStroke] =useState<Stroke | null> (null); //currently drawn line
+    const [currentStroke, setCurrentStroke] =useState<Point[] | null> (null); //currently drawn line
     
     useEffect(() => {
         if (!workspaceId){
@@ -136,6 +136,7 @@ export function Workspace() {
                 if(data) {
                     setWorkspaceName(data.name ?? "Workspace");
                     setPins(Array.isArray(data.pins) ? data.pins: []);
+                    setStrokes(Array.isArray(data.strokes) ? data.strokes : []);
                 }
             } catch {
                     setWorkspaceError("Error: Failed to load workspace. Please try again.");
@@ -721,16 +722,59 @@ export function Workspace() {
     };
 
     //ends drawing
-    const handleDrawPointerUp = () =>{
+    const handleDrawPointerUp = async () =>{
         if(!currentStroke) return;
-        setStrokes([...strokes, currentStroke]);
+        const points = currentStroke;
         setCurrentStroke(null);
+
+        if(points.length < 2 || !workspaceId || !token) return;
+
+        try{
+            const response = await fetch(`${url}/workspaces/${workspaceId}/strokes`, {
+                method: "POST",
+                headers: {
+                    "Content_Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ points }),
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok){
+                setWorkspaceError(extractErrorMsg(data, "failed to save drawing"));
+                return;
+            }
+            setStrokes((prev) => [...prev, data]);
+        } catch {
+            setWorkspaceError("failed to save drawing");
+        }
     };
 
     //removes a stroke from the board
-    const eraseStroke = (index: number) => {
-        setStrokes((prev) => prev.filter((_, i) => i !== index));
+    const eraseStroke = async (strokeId: string) => {
+        const stroke = strokes.find((s) => s.id === strokeId);
+        if(!stroke || !token) return;
+
+        setStrokes((prev) => prev.filter((s) => s.id !== strokeId));
+
+        try{
+            const response = await fetch(`${url}/strokes/${strokeId}`, {
+                method: "DELETE",
+                headers: {Authorization: `Bearer ${token}` },
+            });
+
+            if(!response.ok && response.status !== 404) {
+                setStrokes((prev) => [...prev, stroke]);
+                setWorkspaceError("failed to erase drawing");
+            }
+        } catch {
+            setStrokes((prev) => [...prev, stroke]);
+            setWorkspaceError( "failed to erase drawing");
+        }
     };
+
+    const allStrokes: Stroke[] = currentStroke
+        ? [...strokes, {id: 'current', points: currentStroke}]
+        : strokes; 
 
     return (
         <div className="workspace">
@@ -781,11 +825,12 @@ export function Workspace() {
                     onPointerUp={handleDrawPointerUp}
                     onPointerCancel={handleDrawPointerUp}
                 >
-                    {[...strokes, ...(currentStroke ? [currentStroke] : [])].map((stroke, i) => {
+                    
+                    {allStrokes.map((stroke) => {
                         return(
-                            <g key={i}>
+                            <g key={stroke.id}>
                                 <polyline
-                                    points={stroke.map((p) => `${p.x},${p.y}`).join(' ')}
+                                    points={stroke.points.map((p) => `${p.x},${p.y}`).join(' ')}
                                     fill="none"
                                     stroke="black"
                                     strokeWidth={3}
@@ -794,15 +839,15 @@ export function Workspace() {
                                 />
                                 {activeTool === 'erase' && (
                                     <polyline
-                                        points={stroke.map((p) => `${p.x},${p.y}`).join(' ')}
+                                        points={stroke.points.map((p) => `${p.x},${p.y}`).join(' ')}
                                         fill="none"
                                         stroke="transparent"
                                         strokeWidth={16}
                                         pointerEvents="stroke"
                                         style={{ cursor: 'pointer' }}
-                                        onPointerDown={() => eraseStroke(i)}
+                                        onPointerDown={() => eraseStroke(stroke.id)}
                                         onPointerEnter={(event) => {
-                                            if (event.buttons === 1) eraseStroke(i);
+                                            if (event.buttons === 1) eraseStroke(stroke.id);
                                         }}
                                     />
                                 )}
