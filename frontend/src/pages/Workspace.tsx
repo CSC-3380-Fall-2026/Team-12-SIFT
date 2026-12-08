@@ -46,6 +46,7 @@ const extractErrorMsg = (data: unknown, fallback: string): string => {
     return fallback;
 };
 
+//resizing
 type ResizeStart = {
     pinId: string;
     pointerX: number;
@@ -53,6 +54,10 @@ type ResizeStart = {
     width: number;
     height: number;
 };
+
+//drawing, a stroke is a list of points to make a line
+type Point = { x: number; y: number };
+type Stroke = Point[];
 
 export function Workspace() {
 
@@ -100,6 +105,10 @@ export function Workspace() {
     const [resizingPinId, setResizingPinId] = useState<string | null>(null);
     const resizeStartRef = useRef<ResizeStart | null>(null);
 
+    //drawing
+    const [strokes, setStrokes] = useState<Stroke[]>([]); //finished lines
+    const [currentStroke, setCurrentStroke] =useState<Stroke | null> (null); //currently drawn line
+    
     useEffect(() => {
         if (!workspaceId){
             navigate("/"); // redirect back to the home page
@@ -690,6 +699,42 @@ export function Workspace() {
         }
     };
 
+    //takes mouse position and converts it intoa position on the board
+    const getBoardPoint = (event: ReactPointerEvent<SVGSVGElement>): Point | null => {
+        if(!boardRef.current) return null;
+        const box = boardRef.current.getBoundingClientRect();
+        return{ x: event.clientX - box.left, y: event.clientY - box.top};
+    };
+
+    //when you begin drawing
+    const handleDrawPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+        if (activeTool !== 'draw') return;
+        const point = getBoardPoint(event);
+        if(!point) return;
+        setCurrentStroke([point]);
+        event.currentTarget.setPointerCapture(event.pointerId);
+    };
+
+    //during drawing
+    const handleDrawPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+        if(!currentStroke) return;
+        const point = getBoardPoint(event);
+        if (!point) return;
+        setCurrentStroke((prev) => (prev ? [...prev, point] : prev));
+    };
+
+    //ends drawing
+    const handleDrawPointerUp = () =>{
+        if(!currentStroke) return;
+        setStrokes([...strokes, currentStroke]);
+        setCurrentStroke(null);
+    };
+
+    //removes a stroke from the board
+    const eraseStroke = (index: number) => {
+        setStrokes((prev) => prev.filter((_, i) => i !== index));
+    };
+
     return (
         <div className="workspace">
             <div 
@@ -731,6 +776,43 @@ export function Workspace() {
                         </div>
                     );
                 })}
+
+                <svg
+                    className={`drawing-layer${activeTool === 'draw' ? ' drawing-active' : ''}`}
+                    onPointerDown={handleDrawPointerDown}
+                    onPointerMove={handleDrawPointerMove}
+                    onPointerUp={handleDrawPointerUp}
+                    onPointerCancel={handleDrawPointerUp}
+                >
+                    {[...strokes, ...(currentStroke ? [currentStroke] : [])].map((stroke, i) => {
+                        return(
+                            <g key={i}>
+                                <polyline
+                                    points={stroke.map((p) => `${p.x},${p.y}`).join(' ')}
+                                    fill="none"
+                                    stroke="black"
+                                    strokeWidth={3}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                                {activeTool === 'erase' && (
+                                    <polyline
+                                        points={stroke.map((p) => `${p.x},${p.y}`).join(' ')}
+                                        fill="none"
+                                        stroke="transparent"
+                                        strokeWidth={16}
+                                        pointerEvents="stroke"
+                                        style={{ cursor: 'pointer' }}
+                                        onPointerDown={() => eraseStroke(i)}
+                                        onPointerEnter={(event) => {
+                                            if (event.buttons === 1) eraseStroke(i);
+                                        }}
+                                    />
+                                )}
+                            </g>
+                        );
+                    })}
+                </svg>
 
                 {/*navbar obv*/}
                 <WorkspaceToolbar 
@@ -809,23 +891,6 @@ export function Workspace() {
                                     );                        
                                 })}
                             </div>
-                        )}
-                        
-                        <h2>Note Editor</h2>
-                        {/* The text area updates noteText whenever the user types or deletes text. */}
-                        <textarea
-                            value={noteText}
-                            onChange={(event) => setNoteText(event.target.value)}
-                            placeholder="Write your note here..."
-                            rows={6}
-                            cols={45}
-                            aria-label="Note text"
-                        />
-
-                        {/* The character count is calculated from the current note text.
-                            Future developers can add a character limit or word counter here. */}
-                        {showCharCount && (
-                            <p>Characters: {noteText.length}</p>
                         )}
             
                         {/* Quick Notes panel goes here. */}

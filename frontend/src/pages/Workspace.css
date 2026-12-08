@@ -290,6 +290,22 @@
     z-index: -1;
 }
 
+/*drawing layer within a board*/
+.drawing-layer{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    touch-action: none;
+}
+
+.drawing-layer.drawing-active{
+    pointer-events: auto;
+    cursor: crosshair;
+}
+
 /*side menu closed formatting*/
 .side-menu{
     display: flex;

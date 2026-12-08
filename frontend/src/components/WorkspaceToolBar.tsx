@@ -1,7 +1,7 @@
 
-import { Pencil, SquarePen, Trash2, ScanText } from 'lucide-react';
+import { Pencil, SquarePen, Trash2, Eraser, ScanText } from 'lucide-react';
 
-export type Tool = 'edit' | 'delete' | 'draw'| 'ocr' | null;
+export type Tool = 'edit' | 'delete' | 'draw'| 'erase' | 'ocr' | null;
 
 type ToolbarProperties = {
     activeTool: Tool;
@@ -38,10 +38,30 @@ export function WorkspaceToolbar(props: ToolbarProperties) {
                 type="button"
                 className={props.activeTool === 'draw' ? 'active' : ''}
                 onClick={() => props.onToolChange(props.activeTool === 'draw' ? null : 'draw')}
-                aria-label="draw pin"
-                title="draw pin"
+                aria-label="Mark-ups"
+                title="Mark-ups"
             >
                 <Pencil size={24} />
+            </button>
+
+            <button
+                type="button"
+                className={props.activeTool === 'erase' ? 'active' : ''}
+                onClick={() => props.onToolChange(props.activeTool === 'erase' ? null : 'erase')}
+                aria-label="Erase mark-ups"
+                title="Erase mark-ups"
+            >
+                <Eraser size={24} />
+            </button>
+
+            <button
+                type="button"
+                className={props.activeTool === 'ocr' ? 'active' : ''}
+                onClick={() => props.onToolChange(props.activeTool === 'ocr' ? null : 'ocr')}
+                aria-label="Extract text"
+                title="Extract text"
+            >
+                <ScanText size={24} />
             </button>
 
         </section>
