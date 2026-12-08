@@ -9,7 +9,9 @@ from backend.app.schemas import (
     WorkspaceSummary,
     Pin,
     PinCreate,
-    PinUpdate
+    PinUpdate,
+    Stroke,
+    StrokeCreate
 )
 
 from backend.app.users import (
@@ -40,7 +42,7 @@ from backend.app.quick_notes import (
     QuickNoteCreate,
     QuickNoteUpdate,
     create_quick_note,
-    get_all_quick_notes,
+    get_quick_notes,
     update_quick_note,
     delete_quick_note
 )
@@ -53,7 +55,9 @@ from backend.app.workspaces import (
     delete_workspace,
     create_pin,
     update_pin,
-    delete_pin
+    delete_pin,
+    create_stroke,
+    delete_stroke
 )
 
 from backend.app.auth import TokenResponse, create_access_token, get_current_user
@@ -195,6 +199,7 @@ def create_pin_endpoint(workspace_id: UUID, pin: PinCreate, current_user: UserRe
         raise HTTPException(status_code=404, detail="Error: Workspace not found.")
     return created
 
+#pin endpoints
 @app.patch("/pins/{pin_id}", response_model=Pin)
 def update_pin_endpoint(pin_id: UUID, update: PinUpdate, current_user: UserResponse = Depends(get_current_user)):
     try:
@@ -213,6 +218,21 @@ def delete_pin_endpoint(pin_id: UUID, current_user: UserResponse = Depends(get_c
     if not deleted:
         raise HTTPException(status_code=404, detail="Error: Pin not found.")
     return {"message": "Pin deleted successfully."}
+
+#drawing endpoints
+@app.post("/workspaces/{workspace_id}/strokes", response_model=Stroke, status_code=201)
+def create_stroke_endpoint(workspace_id: UUID, stroke: StrokeCreate, current_user: UserResponse = Depends(get_current_user)):
+    created = create_stroke(workspace_id, current_user.id, stroke)
+    if created is None:
+        raise HTTPException(status_code=404, detail="workspace not found")
+    return created
+
+@app.delete("/strokes/{stroke_id}")
+def delete_stroke_endpoint(stroke_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_stroke(stroke_id, current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="stroke not found")
+    return{"message": "stroke delted successfully"}
 
 # annotation endpoints
 @app.post("/annotations", response_model=Annotation, status_code=201)
@@ -302,24 +322,27 @@ def update_user_password_endpoint(payload: PasswordChange, current_user: UserRes
     return {"message": "Success! Password was updated."}
 
 # quick note endpoints
-@app.post("/quick-notes", response_model=QuickNote, status_code=201)
-def create_quick_note_endpoint(note: QuickNoteCreate):
-    return create_quick_note(note.text)
+@app.post("/workspaces/{workspace_id}/quick-notes", response_model=QuickNote, status_code=201)
+def create_quick_note_endpoint(workspace_id: UUID, note: QuickNoteCreate, current_user: UserResponse = Depends(get_current_user)):
+    created = create_quick_note(workspace_id, current_user.id, note.text)
+    if created is None:
+        raise HTTPException(status_code=404, detail="workspace not found")
+    return created
 
-@app.get("/quick-notes", response_model=list[QuickNote])
-def get_all_quick_notes_endpoint():
-    return get_all_quick_notes()
+@app.get("/workspaces/{workspace_id}/quick-notes", response_model=list[QuickNote])
+def get_quick_notes_endpoint(workspace_id: UUID, current_user: UserResponse = Depends(get_current_user)):
+    return get_quick_notes(workspace_id, current_user.id)
 
 @app.put("/quick-notes/{note_id}", response_model=QuickNote)
-def update_quick_note_endpoint(note_id: int, update: QuickNoteUpdate):
-    note = update_quick_note(note_id, update.text)
+def update_quick_note_endpoint(note_id: int, update: QuickNoteUpdate, current_user: UserResponse = Depends(get_current_user)):
+    note = update_quick_note(note_id, current_user.id, update.text)
     if note is None:
         raise HTTPException(status_code=404, detail="Error: Quick Note not found.")
     return note
 
 @app.delete("/quick-notes/{note_id}")
-def delete_quick_note_endpoint(note_id: int):
-    deleted = delete_quick_note(note_id)
+def delete_quick_note_endpoint(note_id: int, current_user: UserResponse = Depends(get_current_user)):
+    deleted = delete_quick_note(note_id, current_user.id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Error: Quick Note not found.")
     return {"message": "Confirmed: Quick Note deleted successfully."}
