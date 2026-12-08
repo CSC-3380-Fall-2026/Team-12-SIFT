@@ -160,12 +160,15 @@ export function Workspace() {
 
     // load saved quick notes when workspace first opens
     useEffect(() => {
+        if(!workspaceId || !token) return;
         // collect all quick notes currently stored in the psql db
         const fetchQuickNotes = async () => {
             setQuickNotesLoading(true);
             setQuickNotesError(null);
             try {
-                const response = await fetch(`${url}/quick-notes`);
+                const response = await fetch(`${url}/workspaces/${workspaceId}/quick-notes`, {
+                    headers: {Authorization: `Bearer ${token}`},
+                });
                 if (!response.ok) {
                     throw new Error('Error: Failed to fetch Quick Notes.');
                 }
@@ -178,7 +181,7 @@ export function Workspace() {
             setQuickNotesLoading(false);
         };
         fetchQuickNotes();
-    }, []);
+    }, [workspaceId, token]);
 
     const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
     const [isUploading, setIsUploading] = useState<boolean>(false);
@@ -208,9 +211,10 @@ export function Workspace() {
 
     // creates a blank quick note and adds it to the array
     const addQuickNote = async () => {
-        const response = await fetch(`${url}/quick-notes`, {
+        if(!workspaceId || !token) return;
+        const response = await fetch(`${url}/workspaces/${workspaceId}/quick-notes`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
             body: JSON.stringify({ text: '' })
         });
         if (!response.ok) {
@@ -237,7 +241,7 @@ export function Workspace() {
     const saveQuickNote = async (id: number, text: string) => {
         const response = await fetch(`${url}/quick-notes/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
             body: JSON.stringify({ text: text })
         });
         if (!response.ok) {
@@ -248,7 +252,8 @@ export function Workspace() {
     // deletes from both db and page the selected note
     const deleteQuickNote = async (id: number) => {
         const response = await fetch(`${url}/quick-notes/${id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: {Authorization: `Bearer ${token}`},
         });
         if (response.ok) {
             setQuickNotes((previousNotes) => 

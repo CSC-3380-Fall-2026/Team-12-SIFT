@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS users(
 -- quick notes table
 CREATE TABLE IF NOT EXISTS quick_notes(
     id SERIAL PRIMARY KEY,
+    workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
     text TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
