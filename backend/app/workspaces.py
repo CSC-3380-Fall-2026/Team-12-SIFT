@@ -175,8 +175,8 @@ def update_pin(pin_id: UUID, user_id: UUID, update: PinUpdate) -> Pin | None:
             placed = update.placed if update.placed is not None else row[4]
             width = update.width if update.width is not None else row[5]
             height = update.height if update.height is not None else row[6]
-            media_id = update.media_id if media_id is not None else row[7]
-            note_content = update.note_content if note_content is not None else row[8]
+            media_id = update.media_id if update.media_id is not None else row[7]
+            note_content = update.note_content if update.note_content is not None else row[8]
 
             if update.item_type == "note":
                 media_id = None
