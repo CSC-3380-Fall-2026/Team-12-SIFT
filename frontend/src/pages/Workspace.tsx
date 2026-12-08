@@ -735,7 +735,7 @@ export function Workspace() {
     return (
         <div className="workspace">
             <div 
-                className="board" 
+                className={activeTool ? 'board board-tool-active' : 'board'}
                 ref={boardRef} 
                 onDragOver={handleDragOver}
                 onDrop={handleBoardDrop}
