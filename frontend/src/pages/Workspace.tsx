@@ -733,7 +733,7 @@ export function Workspace() {
             const response = await fetch(`${url}/workspaces/${workspaceId}/strokes`, {
                 method: "POST",
                 headers: {
-                    "Content_Type": "application/json",
+                    "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ points }),

@@ -261,7 +261,7 @@ def create_stroke(workspace_id: UUID, user_id: UUID, stroke: StrokeCreate) -> St
     with get_db_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT id FROM workspace WHERE id = %s AND user_id = %s",
+                "SELECT id FROM workspaces WHERE id = %s AND user_id = %s",
                 (workspace_id, user_id)
             )
             if cursor.fetchone() is None:
@@ -277,7 +277,7 @@ def create_stroke(workspace_id: UUID, user_id: UUID, stroke: StrokeCreate) -> St
             )
             row = cursor.fetchone()
             if row is None:
-                raise RunTimeError("unable to save drawing")
+                raise RuntimeError("unable to save drawing")
             cursor.execute(
                 "UPDATE workspaces SET updated_at = CURRENT_TIMESTAMP WHERE id = %s",
                 (workspace_id,)
