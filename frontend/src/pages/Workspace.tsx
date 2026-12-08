@@ -70,9 +70,9 @@ export function Workspace() {
     const [workspaceError, setWorkspaceError] = useState<string|null>(null);
 
     // text in the side menu note editor
-    const [noteText, setNoteText] = useState<string>('');
+    const [noteText, setNoteText] = useState('');
     //different menu bools
-    const [isSideMenuOpen, setIsSideMenuOpen] = useState<boolean>(false);
+    const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
 
     //pins on the board vs menu, dragging process, board handle
     const [pins, setPins] = useState<Pin[]> ([]);
@@ -84,8 +84,8 @@ export function Workspace() {
 
     //adding a pin via menu
     const [newPinType, setNewPinType] = useState<'note' | 'media'>('note');
-    const [newPinMediaId, setNewPinMediaId] = useState<string>('');
-    const [newPinNote, setNewPinNote] = useState<string>('');
+    const [newPinMediaId, setNewPinMediaId] = useState('');
+    const [newPinNote, setNewPinNote] = useState('');
 
     //actual adding of pin/opening menu
     const canAddPin = newPinType === 'note' ? newPinNote.trim() !== '' : newPinMediaId !== '';
@@ -95,11 +95,14 @@ export function Workspace() {
     const[selectedPinId, setSelectedPinId] = useState<string | null>(null);
     const[activeTool, setactiveTool] = useState<Tool>(null);
 
+    //extracting text
+    const [isExtracting, setIsExtracting] = useState(false);
+
     //editing
     const [isEditingPin, setIsEditingPin] = useState(false);
 
     //sizing pins
-    const [resizingPinId, setResizingPinId] = useState<string | null>(null);
+    const [resizingPinId, setResizingPinId] = useState<string|null>(null);
     const resizeStartRef = useRef<ResizeStart | null>(null);
 
     //drawing
@@ -498,6 +501,69 @@ export function Workspace() {
         }
     };
 
+    //goal: run ocr on image pin, also create a new note pin with extracted text
+    const handleExtractText = async (pin: Pin) => {
+        if(!workspaceId || !token || isExtracting) return;
+        if (pin.item_type !== 'media' || !pin.media_id){
+            setWorkspaceError("Please select an image pin to extract text.");
+            return;
+        }
+
+        setIsExtracting(true);
+        setWorkspaceError(null);
+
+        try{
+            const ocr_response = await fetch(`${url}/media/${pin.media_id}/ocr`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            
+            const ocr_data = await ocr_response.json().catch(() => null);
+            if(!ocr_response.ok) {
+                setWorkspaceError(extractErrorMsg(ocr_data, "Error: Failed to extract text. Please try again later."));
+                return;
+            }
+
+            const textExtracted = ocr_data?.extracted_text;
+            if(!textExtracted || !String(textExtracted).trim()) {
+                setWorkspaceError("Error: No text was found in this image. Please try a different one.");
+                return;
+            }
+
+            const response = await fetch(`${url}/workspaces/${workspaceId}/pins`, {
+                method: "POST",
+                headers:{
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    item_type: "note",
+                    x: pin.x +20, //horizontal offset
+                    y: pin.y +20, //vertical offset
+                    placed: true,
+                    width: DEFAULT_PIN_WIDTH,
+                    height: DEFAULT_PIN_HEIGHT,
+                    media_id: null,
+                    note_content: textExtracted,
+                }),
+            });
+            const data = await response.json().catch(() => null);
+            if(!response.ok) {
+                setWorkspaceError(extractErrorMsg(data, "Error: Failed to create note pin. Please try again."));
+                return;
+            }
+            if(data){
+                setPins((prev) => [...prev, data]);
+            }
+        } catch {
+            setWorkspaceError("Error: Failed to extract text. Please try again later.");
+        } finally {
+            setIsExtracting(false);
+        }
+    };
+
     //determines whether to edit or delete after clicking and the logic that follows each
     const handlePinClick = (pinId: string) => {
         const pin = pins.find((item) => item.id === pinId)
@@ -521,7 +587,7 @@ export function Workspace() {
 
         //ocr
         if (activeTool === 'ocr') {
-            //handleExtractText(pin);
+            handleExtractText(pin);
             setactiveTool(null);
             return;
         }
