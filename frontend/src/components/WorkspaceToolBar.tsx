@@ -1,4 +1,3 @@
-
 import { Pencil, SquarePen, Trash2, Eraser, ScanText } from 'lucide-react';
 
 export type Tool = 'edit' | 'delete' | 'draw'| 'erase' | 'ocr' | null;

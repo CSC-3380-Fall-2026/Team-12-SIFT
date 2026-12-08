@@ -69,13 +69,10 @@ export function Workspace() {
     const [workspaceLoading, setWorkspaceLoading] = useState(true);
     const [workspaceError, setWorkspaceError] = useState<string|null>(null);
 
-    // Stores the text entered by the user in the note editor.
-    // React updates the screen whenever this value changes.
+    // text in the side menu note editor
     const [noteText, setNoteText] = useState<string>('');
     //different menu bools
     const [isSideMenuOpen, setIsSideMenuOpen] = useState<boolean>(false);
-    //darkmode bool
-    const [showCharCount] = useState<boolean>(true);
 
     //pins on the board vs menu, dragging process, board handle
     const [pins, setPins] = useState<Pin[]> ([]);
@@ -892,6 +889,18 @@ export function Workspace() {
                                 })}
                             </div>
                         )}
+                        
+                        {/* note editor with live character count */}
+                        <h2>Note Editor</h2>
+                        <textarea
+                            value={noteText}
+                            onChange={(event) => setNoteText(event.target.value)}
+                            placeholder="Write your note here..."
+                            rows={6}
+                            cols={45}
+                            aria-label="Note text"
+                        />
+                        <p>Characters: {noteText.length}</p>
             
                         {/* Quick Notes panel goes here. */}
                         <section>
