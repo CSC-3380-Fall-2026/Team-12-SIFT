@@ -1,5 +1,4 @@
 import { Pencil, SquarePen, Trash2, Eraser, ScanText } from 'lucide-react';
-
 export type Tool = 'edit' | 'delete' | 'draw'| 'erase' | 'ocr' | null;
 
 type ToolbarProperties = {
@@ -13,6 +12,8 @@ type ToolbarProperties = {
 export function WorkspaceToolbar(props: ToolbarProperties) {
     return(
         <section className="editing-toolbar" aria-label="Editing tools">
+            {/* all these buttons are mode toggles, meaning */}
+            {/* you click on the tool first, then on board */}
             <button
                 type="button"
                 className={props.activeTool === 'edit' ? 'active' : ''}
@@ -59,6 +60,7 @@ export function WorkspaceToolbar(props: ToolbarProperties) {
                 onClick={() => props.onToolChange(props.activeTool === 'ocr' ? null : 'ocr')}
                 aria-label="Extract text"
                 title="Extract text"
+                disabled={props.isExtracting}
             >
                 <ScanText size={24} />
             </button>

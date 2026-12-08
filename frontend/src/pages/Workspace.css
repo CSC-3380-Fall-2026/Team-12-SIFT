@@ -405,7 +405,9 @@
 }
 
 .editing-toolbar button.active {
-    background-color: #f0f0f0;
+    color: #F7F3ED;
+    background-color: #527FAE;
+    border-color: #527FAE;
 }
 
 .editing-toolbar button:disabled {

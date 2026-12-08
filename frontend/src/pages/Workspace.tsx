@@ -883,7 +883,7 @@ export function Workspace() {
                     onToolChange={setactiveTool}
                     canExtractText={false}
                     onExtractText={() => {}}
-                    isExtracting={false}
+                    isExtracting={isExtracting}
                 />
                 </div>
             
