@@ -136,8 +136,8 @@ async def extract_text_endpoint(media_id: UUID):
     media = get_media(media_id)
     if media is None:
         raise HTTPException(status_code=404, detail="Error: Media not found.")
-    if not media.content_type.startswith("image/"):
-        raise HTTPException(status_code=415, detail="Warning: OCR is only supported for images.")
+    if not (media.content_type.startswith("image/") or media.content_type == "application/pdf"):
+        raise HTTPException(status_code=415, detail="Warning: OCR is only supported for images and PDFs. Please choose an appropriate file and try again.")
     extracted_text = await extract_text(
         file_data=media.file_data,
         filename=media.filename
