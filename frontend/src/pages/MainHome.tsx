@@ -17,13 +17,13 @@ export const MainHome = () => {
                     <img src={ropeSign} alt="Rope Sign" className="rope-sign" />
                     <div className="main-text">
                         <img src={siftlogotitle} alt="SIFT Logo" className="sift-logo-title" />
-                        {/* <h1 className="main-text-appear">SIFT</h1> */}
                     </div>
                 </div>
             </div>
 
             {/* Literally everything else. */} 
             <div className="second-part">
+                {/* This is the notepad section. */}
                 <div className="notepad-part">
                     <div className="written1">
                         <img src={corkboard} alt="Corkboard" className="corkboard" />
@@ -35,6 +35,7 @@ export const MainHome = () => {
                     <img src={notepad} alt="Notepad" className="notepad" />
                 </div>
 
+                {/* The sticky note section. */}
                 <div className="sticky-note-part">
                     <div className="written1">
                         <img src={corkboard} alt="Corkboard" className="corkboard" />
@@ -46,6 +47,7 @@ export const MainHome = () => {
                     <img src={stickyNote} alt="Sticky Note" className="sticky-note" />
                 </div>
 
+                {/* Green checkmark section. */}
                 <div className="green-check-part">
                     <div className="written1">
                         <img src={corkboard} alt="Corkboard" className="corkboard" />
