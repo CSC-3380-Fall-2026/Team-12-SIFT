@@ -1,9 +1,9 @@
 # SIFT : Team 12
 # Members
-- Project Manager: Sam Adler (Aucious1)\
-- Communications Lead: John Mason Ramirez (Static176)\
-- Git Master: Aditya Baisakh (AdityaB2007)\
-- Design Lead: Morgan Solis (msoli11)\
+- Project Manager: Sam Adler (Aucious1)
+- Communications Lead: John Mason Ramirez (Static176)
+- Git Master: Aditya Baisakh (AdityaB2007)
+- Design Lead: Morgan Solis (msoli11)
 - Quality Assurance Tester: Madeline Broussard (mbro469)
 
 # About Our Software
