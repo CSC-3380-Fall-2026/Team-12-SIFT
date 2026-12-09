@@ -1,7 +1,7 @@
 # SIFT : Team 12
 # Members
 Project Manager: Sam Adler (Aucious1)\
-Communications Lead: John Ramirez (Static176)\
+Communications Lead: John Mason Ramirez (Static176)\
 Git Master: Aditya Baisakh (AdityaB2007)\
 Design Lead: Morgan Solis (msoli11)\
 Quality Assurance Tester: Madeline Broussard (mbro469)
@@ -16,9 +16,6 @@ and efficient experience rather than a painful and mundane activity.
 
 ## Platforms Tested on
 - MacOS
-- Android
-- iOS
-- Linux
 - Windows
 # Important Links
 Kanban Board: https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1 \
