@@ -1,30 +1,23 @@
 from uuid import UUID
-
 import pytest
 from pydantic import ValidationError
-
-from app.schemas import Media, Pin, Workspace
-
-#we need to discuss specifics of media file types and some 
-#details on the project in general. these are very basic
-#tests that i used to mainly learn how they work. more
-#will be added/altered here when i get more info
+from backend.app.schemas import Media, Pin, Workspace, StrokeCreate
 
 #fixed UUID for testing
 MEDIA_ID = UUID("11111111-1111-4111-8111-111111111111")
 PIN_ID = UUID("22222222-2222-4222-8222-222222222222")
 WORKSPACE_ID = UUID("33333333-3333-4333-8333-333333333333")
 
-
 #makes sure media takes the correct file type (generic for now)
 def test_media_accepts_valid_data():
     media = Media(
         id=MEDIA_ID,
         media_type="image",
-        location="uploads/photo.jpg"
+        filename="photo.jpg",
+        content_type="image/jpeg",
+        size_bytes=1024
     )
-    assert media.media_type == "image"
-
+    assert media.filename == "photo.jpg"
 
 #checks to make sure that a media pin cant be made without a media id attached to it
 def test_media_pin_requires_media_id():
@@ -35,7 +28,6 @@ def test_media_pin_requires_media_id():
             x=0,
             y=0,
         )
-
 
 #makes the test use these note contents in the test
 @pytest.mark.parametrize("content", [None, "", " "])
@@ -58,4 +50,23 @@ def test_workspace_without_pins():
         name="My workspace",
     )
     assert workspace.pins == []
+    assert workspace.strokes == []
 
+#media pin should reject having note content attached
+def test_media_pin_rejects_note_content():
+    with pytest.raises(ValidationError):
+        Pin(
+            id=PIN_ID,
+            item_type="media",
+            x=0,
+            y=0,
+            media_id=MEDIA_ID,
+            note_content="note text here"
+        )
+
+#stroke must have at least 2 points
+def test_stroke_requires_at_least_two_points():
+    with pytest.raises(ValidationError):
+        StrokeCreate(
+            points=[{"x": 0, "y": 0}],
+        )
