@@ -115,7 +115,7 @@ npm install
 npm install --prefix frontend
 ```
 
-<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`.
+<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice).
 
 ### 5. Launching the app (backend + frontend simultaneously)
 
