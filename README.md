@@ -1,25 +1,21 @@
 # SIFT : Team 12
 # Members
-Project Manager: Sam Adler (Aucious1)\
-Communications Lead: John Mason Ramirez (Static176)\
-Git Master: Aditya Baisakh (AdityaB2007)\
-Design Lead: Morgan Solis (msoli11)\
-Quality Assurance Tester: Madeline Broussard (mbro469)
+- Project Manager: Sam Adler (Aucious1)\
+- Communications Lead: John Mason Ramirez (Static176)\
+- Git Master: Aditya Baisakh (AdityaB2007)\
+- Design Lead: Morgan Solis (msoli11)\
+- Quality Assurance Tester: Madeline Broussard (mbro469)
 
 # About Our Software
 
-<b>SIFT</b> is a web-based note-taking application that brings text and images together
-in a single organized workspace. Users can create and edit notes, upload and annotate images,
-extract text data, and connect related content to make their information easier to search,
-organize, and navigate. Our ultimate goal is to make note-taking a more visual, connected,
-and efficient experience rather than a painful and mundane activity.
+<b>SIFT</b> is a visual note-taking web app that brings text and images together in a single organized workspace. Built with React, TypeScript, FastAPI, and PostgreSQL, this app allows users to create accounts, manage corkboard-style workspaces, and handle text notes, images, and PDF files as draggable, resizable pins. Within each workspace, users can also sketch and erase markups directly on the board, make Quick Notes, and run text extraction on uploaded images and PDFs to generate new note pins. Our goal is to make note-taking a more visual, flexible, and organized experience for students, rather than plain lumps of text.
 
 ## Platforms Tested on
 - MacOS
 - Windows
 # Important Links
-Kanban Board: https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1 \
-Designs: [link]\
+[Kanban Board](https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1) \
+[Designs]() \
 Styles Guide(s): [link]
 
 # How to Run Dev and Test Environment
