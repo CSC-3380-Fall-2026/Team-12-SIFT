@@ -1,0 +1,15 @@
+from fastapi.testclient import TestClient
+from backend.app.main import app
+
+#instead of setting up live server all the time,
+#we can use a test client to simulate http requests
+
+client = TestClient()
+
+#check to see that api is alive
+def test_root_endpoint():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "SIFT's backend is running!" #expected welcome msg
+    }
