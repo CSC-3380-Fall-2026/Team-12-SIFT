@@ -1,5 +1,7 @@
 import "./HomeFooter.css"
 
+{/* Literally just the footer for the main homepage, not much to see here. */}
+
 export function HomeFooter() {
     return (
         <div className="HomeFooter">
