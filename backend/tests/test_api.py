@@ -13,3 +13,9 @@ def test_root_endpoint():
     assert response.json() == {
         "message": "SIFT's backend is running!" #expected welcome msg
     }
+
+#requests not authenticated blocked from workspaces
+def test_workspaces_requires_auth():
+    response = client.get("/workspaces")
+    assert response.status_code in (401, 403)
+    #if 401 unauthorized, if 403 forbidden
