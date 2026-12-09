@@ -14,6 +14,8 @@
 }
 
 /*positions image correctly*/
+/* Note: The background image had to be put on no repeat and 100% 100% size for it-
+-to be formatted properly. */
 .login-container::before {
     content: "";
     position: absolute;
@@ -27,7 +29,6 @@
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
-
     filter: brightness(1.1) saturate(0.8);
     z-index: -1;
 }

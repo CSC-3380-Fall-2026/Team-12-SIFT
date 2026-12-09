@@ -11,6 +11,8 @@
     background-size: cover;
 }
 
+/* Note: The background image had to be put on no repeat and 100% 100% size for it-
+to be formatted properly. */
 .register-container::before {
     content: "";
     position: absolute;
