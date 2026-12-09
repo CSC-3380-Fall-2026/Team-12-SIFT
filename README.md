@@ -14,9 +14,8 @@
 - MacOS
 - Windows
 # Important Links
-- [Kanban Board](https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1) \
-- [Designs]() \
-- Styles Guide(s): [link]
+- [Kanban Board](https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1)
+- [Designs]()
 - [Code Standards]()
 
 # How to Run Dev and Test Environment
@@ -55,37 +54,95 @@ Frontend packages (`frontend/package.json`):
 | typescript | ~6.0.2 | static typing |
 | eslint | ^10.10.0 | code linting |
 
+- Root dev dependency (package.json): concurrently ^9.2.1 (runs backend and frontend together)
+
 ### Downloading Dependencies
 - Git: https://git-scm.com/install/
 - Python: https://www.python.org/downloads/
 - Node.js (includes npm): https://nodejs.org/en/download
 - PostgreSQL: https://www.postgresql.org/download/
 - OCR.space Free API Key: https://ocr.space/ocrapi/freekey
+- Visual Studio Code (free): https://code.visualstudio.com/download
 
 Everything else is installed with `pip` and `npm` by the commands below. No paid IDE extensions required.
 
 ## Commands
-Describe how the commands and process to launch the project on the main branch in such a way that anyone working on the project knows how to check the affects of any code they add.
+Follow these steps (in order) from a fresh clone to run both the backend and frontend locally.
+
+### 1. Cloning the repository
 
 ```sh
-Example terminal command syntax
+git clone https://github.com/CSC-3380-Fall-2026/Team-12-SIFT.git
+cd Team-12-SIFT
+git checkout main
 ```
 
-It is very common in these sections to see code in peculiar boxes to help them stand out. Check the markdown section of the Project Specifications to see how to add more / customize these.
+### 2. Create PostgreSQL database and tables
 
-```python
-def code_highlight_example(m: int, m: float, s: str) -> str:
-	return s + str(n*m)
+Make sure that PostgreSQL is running locally, then run these commands from the repository root (enter your `postgres` password when prompted):
+
+```sh
+psql -U postgres -c "CREATE DATABASE sift;"
+psql -U postgres -d sift -f backend/database_schema.sql
 ```
 
-```java
-public static void main(String[] args){
-	System.out.println("Hello, World!");
-}
+### 3. Set up environment variables (`.env`)
+
+Copy `.env.example` in the repository root to `.env`:
+
+```sh
+# macOS, Linux, or Git Bash
+cp .env.example .env
+
+# Windows PowerShell
+Copy-Item .env.example .env
 ```
 
-```c#
-static void Main(){
-	Console.WriteLine("Hello, World!");
-}
+Open `.env` and fill in three required values:
+- `POSTGRES_PASSWORD` -- your local PostgreSQL password for the `postgres` user
+- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey)
+- `JWT_SECRET_KEY` -- this can be any random secret string for signing auth tokens
+
+<b>Note:</b> You can leave `DB_HOST`, `DB_NAME`, `DB_USER`, and `JWT_EXPIRE_MINUTES` at their default values unless your local PostgreSQL setup uses different values.
+
+### 4. Installing dependencies
+
+From the repository root (`Team-12-SIFT/`), install backend, root, and frontend packages:
+
+```sh
+python -m pip install -r backend/requirements.txt
+npm install
+npm install --prefix frontend
+```
+
+<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`.
+
+### 5. Launching the app (backend + frontend simultaneously)
+
+From the repository root (`Team-12-SIFT/`):
+
+```sh
+npm run dev
+```
+
+This runs both servers concurrently:
+- <b>Backend (FastAPI):</b> http://127.0.0.1:8000 (API docs at http://127.0.0.1:8000/docs)
+- <b>Frontend (Vite):</b> http://localhost:5173
+
+<b>Note:</b> If `uvicorn` is not on your system PATH, run these commands in two terminals instead:
+- First terminal: run `python -m uvicorn backend.app.main:app --reload`
+- Second terminal: run `npm run dev --prefix frontend`
+
+### 6. Run Tests and Build Check
+
+Backend unit and API tests (from the repository root):
+
+```sh
+python -m pytest backend/tests -v
+```
+
+Frontend TypeScript and production build check:
+
+```sh
+npm run build --prefix frontend
 ```
