@@ -19,3 +19,10 @@ def test_workspaces_requires_auth():
     response = client.get("/workspaces")
     assert response.status_code in (401, 403)
     #if 401 unauthorized, if 403 forbidden
+
+#requests not authenticated blocked from workspaces
+def test_create_workspace_requires_auth():
+    response = client.post("/workspaces", json={
+        "name": "Test Board"
+    })
+    assert response.status_code in (401, 403)
