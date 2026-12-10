@@ -100,7 +100,8 @@ Copy-Item .env.example .env
 
 Open `.env` and fill in three required values:
 - `POSTGRES_PASSWORD` -- your local PostgreSQL password for the `postgres` user
-- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey)
+- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey). If signing up is taking too long,
+  `helloworld` should work as a temporary and limited usage testing key.
 - `JWT_SECRET_KEY` -- this can be any random secret string for signing auth tokens
 
 <b>Note:</b> You can leave `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `JWT_EXPIRE_MINUTES` at their default values unless your local PostgreSQL setup uses different values.
