@@ -100,7 +100,8 @@ Copy-Item .env.example .env
 
 Open `.env` and fill in three required values:
 - `POSTGRES_PASSWORD` -- your local PostgreSQL password for the `postgres` user
-- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey)
+- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey). If signing up is taking too long,
+  `helloworld` should work as a temporary and limited usage testing key.
 - `JWT_SECRET_KEY` -- this can be any random secret string for signing auth tokens
 
 <b>Note:</b> You can leave `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `JWT_EXPIRE_MINUTES` at their default values unless your local PostgreSQL setup uses different values.
@@ -115,7 +116,7 @@ npm install
 npm install --prefix frontend
 ```
 
-<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice).
+<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice). if that does not work: `py -m pip install -r backend/requirements.txt` works. Also, if you have an error due to running scripts being disbaled, add .cmd to all npm commands. (ex: npm.cmd run dev)
 
 ### 5. Launching the app (backend + frontend simultaneously)
 
@@ -129,7 +130,8 @@ This runs both servers concurrently:
 - <b>Backend (FastAPI):</b> http://127.0.0.1:8000 (API docs at http://127.0.0.1:8000/docs)
 - <b>Frontend (Vite):</b> http://localhost:5173
 
-<b>Note:</b> If `uvicorn` is not on your system PATH, run these commands in two terminals instead:
+<b>Note:</b> If `uvicorn` is not on your system PATH, or there is still a network error when trying to register/login,
+run these commands in two terminals instead:
 - First terminal: run `python -m uvicorn backend.app.main:app --reload`
 - Second terminal: run `npm run dev --prefix frontend`
 
