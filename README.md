@@ -16,7 +16,7 @@
 # Important Links
 - [Kanban Board](https://team-12-sift.atlassian.net/jira/software/projects/SIFT/boards/1)
 - [Designs](https://www.figma.com/design/mdFBcEATp1xZB7UNB1WiUA/SIFT-Prototype-Design?node-id=0-1&p=f&t=V6kU8jxAU6t2uI0s-0)
-- [Code Standards]()
+- [Code Standards](https://docs.google.com/document/d/1ByXrPcLHV-MMsJ0VlGDlJC1B3GkvtXflCOoDePGGwH0/edit?tab=t.0#heading=h.q9go3rfanrxa)
 
 # How to Run Dev and Test Environment
 
