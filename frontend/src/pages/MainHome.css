@@ -1,0 +1,180 @@
+.mainhome-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 20px;
+    border-radius: 8px;
+    text-align: center;
+    
+    background-image: url('../assets/6443928-large-corkboard-texture-or-background.jpg');
+    background-color: #d7b8a5f0;
+    background-blend-mode:soft-light;
+    background-position: center;
+    min-height: 100vh;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Wrapper for the Sift Image within the first-sign-wrapper.*/
+.main-text{
+    color: #172F4D;
+    position: absolute;
+    gap: 10px;
+    padding: 12px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 68%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-size: cover;
+    box-sizing: border-box;
+}
+
+.rope-sign{
+    max-width: 600px;
+    height: auto;
+    display: block;
+}
+
+.sift-logo-title{
+    max-width: 235px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    margin-top: -50px;
+    width: 100%;
+}
+
+.first-sign-wrapper{
+    position: relative;
+    display: inline-block;
+}
+
+/* Wrapper for the second section of the main homepage. */
+.second-part{
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+    width: 100%;
+    max-width: 1000px;
+}
+
+/* Wrapper for the notepad part, both text and image. */
+.notepad-part{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.corkboard{
+    width: 100%;
+    position: relative;
+    height: auto;
+    display: block;
+}
+
+/* Wrapper for all the text on the boards with information, wrapped under-
+written1. */
+.boardhome{
+    color: #172F4D;
+    position: absolute;
+    bottom: 13%;
+    left: 27%;
+    right: 27%;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    background-size: cover;
+    box-sizing: border-box;
+    top: 13%;
+    padding: 16px 18px;
+    gap: 12px;
+}
+
+.boardhome h3{
+    font-size: 22px;
+}
+
+.notepad{
+    max-width: 250px;
+    height: auto;
+    display: block;
+    transform: rotate(15deg);
+}
+
+.sticky-note{
+    max-width: 550px;
+    height: auto;
+    display: block;
+    transform: rotate(-15deg);
+    position: relative;
+    top: 20px;
+}
+
+.green-check{
+    max-width: 250px;
+    height: auto;
+    display: block;
+    transform: rotate(15deg);
+    position: relative;
+}
+
+/* Wrapper for the corkboard with paper images and the text */
+.written1{
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    display: inline-block;
+}
+
+.small-text{
+    font-size: clamp(14px, 1.8vw, 19px);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    text-align: center;
+    width: 100%;
+}
+
+.small-text2{
+    font-size: clamp(12px, 1.4vw, 17px);
+    margin: 0;
+    padding: 0;
+    margin-top: -15px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.small-text3{
+    font-size: clamp(12px, 1.4vw, 18px);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Wrapper for the sticky note part, both text and image. */
+.sticky-note-part{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-direction: row-reverse;
+}
+
+/* Wrapper for the green checkmark part, both text and image. */
+.green-check-part{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-direction: row;
+}

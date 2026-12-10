@@ -1,0 +1,166 @@
+
+
+/*main layout*/
+.settings-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    justify-content: flex-start;
+    min-height: calc(100vh - var(--navbar-height));
+    padding: 36px 16px;
+    box-sizing: border-box;
+    background-size: cover;
+}
+
+/*background*/
+.settings-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('../assets/6443928-large-corkboard-texture-or-background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #dcb9a4f0;
+    background-blend-mode: soft-light;
+    filter: brightness(1.1) saturate(0.8);
+    z-index: -1;
+}
+
+.settings-window {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 28px;
+    width: 100%;
+    max-width: 460px;
+    padding: 32px 28px;
+    background-color: #F7F3ED;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(23, 47, 77, 0.16);
+}
+
+.settings-window a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #172F4D;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.settings-window a:hover{
+    text-decoration: underline;
+}
+
+/*settings sections*/
+.settings-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+/* this serves as a dividing line b/w account settings and account security divs */
+.settings-section + .settings-section {
+    border-top: 1px solid #dfd8cd;
+    padding-top: 24px;
+}
+
+.settings-section h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #172F4D;
+}
+
+.settings-section p {
+    margin: 0;
+    font-size: 13px;
+    color: #5a6577;
+}
+
+.settings-section form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.settings-section label {
+    display: flex;
+    flex-direction: column;
+    color: #172F4D;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.settings-section input {
+    background-color: #FFFFFF;
+    color: #172F4D;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cfc8bc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.settings-section input:focus {
+    border-color: #527FAE;
+    box-shadow: 0 0 0 3px rgba(82, 127, 174, 0.2);
+}
+
+.settings-section button {
+    cursor: pointer;
+    background-color: #527FAE;
+    color: #F7F3ED;
+    margin-top: 4px;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s ease;
+}
+
+.settings-section button:hover {
+    background-color: #3f6894;
+}
+
+.settings-section button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.settings-section .success {
+    background-color: #dcfce7;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.settings-section .error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.settings-container .header .text {
+    font-size: 42px;
+    font-weight: 700;
+    color: #172F4D;
+    margin: 0;
+}

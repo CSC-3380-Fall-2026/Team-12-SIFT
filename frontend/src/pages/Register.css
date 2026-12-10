@@ -1,0 +1,96 @@
+
+/*main layout*/
+.register-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: calc(100vh - var(--navbar-height));
+    padding: 24px 16px;
+    box-sizing: border-box;
+    background-size: cover;
+}
+
+/* Note: The background image had to be put on no repeat and 100% 100% size for it-
+to be formatted properly. */
+.register-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../assets/RegisterBackground.jpg');
+    background-color: #dcb9a4f0;
+    background-blend-mode:soft-light;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: brightness(1.1) saturate(0.8);
+    z-index: -1;
+}
+
+/*page heading*/
+.header .text{
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 1.2;
+    color:#172F4D;
+}
+
+.registration-form{
+    width: 340px;
+    max-width: 90vw;
+    box-sizing: border-box;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 24px;
+    background-color: #F7F3ED;
+    border-radius: 8px;
+}
+
+.inputs{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inputs input{
+    width: 100%;
+    background-color: #fff;
+    padding: 8px 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.inputs button{
+    background-color: #527FAE;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+
+.login-link{
+    font-size: 15px;
+    font-weight: 700;
+    color: #172F4D;
+}
+
+.login-link a{
+    color: #172F4D;
+}
+
+.registration-form h2,
+.registration-form,
+.login-link {
+    margin: 0;
+}
