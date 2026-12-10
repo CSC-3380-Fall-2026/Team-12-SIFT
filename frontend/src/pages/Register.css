@@ -1,3 +1,5 @@
+
+/*main layout*/
 .register-container {
     position: relative;
     display: flex;
@@ -30,6 +32,7 @@ to be formatted properly. */
     z-index: -1;
 }
 
+/*page heading*/
 .header .text{
     font-size: 50px;
     font-weight: 700;

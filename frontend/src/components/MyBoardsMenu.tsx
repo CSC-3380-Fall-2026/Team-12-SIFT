@@ -10,6 +10,7 @@ export function MyBoardsMenu() {
     const [isCreating, setIsCreating] = useState(false);
     const [error, setError] = useState<string|null>(null);
 
+    //creates a new board
     async function handleCreateBoard(){
         setError(null);
         const name = window.prompt("Please pick a name for your new board:");
@@ -53,6 +54,7 @@ export function MyBoardsMenu() {
         }
     }
 
+    //====JSX====
     return (
         <div className="my-boards-menu">
             <button type="button" onClick={handleCreateBoard} disabled={isCreating}>

@@ -9,7 +9,6 @@ type WorkspaceSummary = {
 };
 
 export function Home(){
-
   const navigate = useNavigate();
   const { token } = useAuth();
 

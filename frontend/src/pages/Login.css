@@ -33,12 +33,6 @@
     z-index: -1;
 }
 
-.login-header{
-    font-size: 50px;
-    font-weight: 700;
-    color: #172F4D;
-}
-
 .login-window{
     width: 250px;
     min-height: 200px;
@@ -79,9 +73,3 @@
     padding: 8px 10px;
     cursor: pointer;
 }
-
-.register-link{
-    font-weight: 600;
-    color:#172F4D;
-}
-

@@ -4,6 +4,7 @@ import './Register.css'
 import { Link, useNavigate } from 'react-router-dom';
 import { url } from '../context/AuthContext';
 
+//extract error message from API
 const extractErrorMsg = (data: unknown, fallback: string): string => {
     if(
         data !== null && typeof data === "object" &&
@@ -15,6 +16,7 @@ const extractErrorMsg = (data: unknown, fallback: string): string => {
 };
 
 export const Register = () => {
+    //form state
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -24,6 +26,7 @@ export const Register = () => {
 
     const navigate = useNavigate();
 
+    //submit registration details
     const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);

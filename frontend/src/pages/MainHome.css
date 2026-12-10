@@ -35,8 +35,6 @@
     box-sizing: border-box;
 }
 
-
-
 .rope-sign{
     max-width: 600px;
     height: auto;
@@ -99,11 +97,9 @@ written1. */
     top: 13%;
     padding: 16px 18px;
     gap: 12px;
-    
 }
 
 .boardhome h3{
-
     font-size: 22px;
 }
 
@@ -156,6 +152,7 @@ written1. */
     line-height: 1.5;
     text-align: center;
 }
+
 .small-text3{
     font-size: clamp(12px, 1.4vw, 18px);
     margin: 0;

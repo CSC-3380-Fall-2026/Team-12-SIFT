@@ -6,6 +6,9 @@ import type { Tool } from '../components/WorkspaceToolBar'
 import { url, useAuth } from '../context/AuthContext';
 import './Workspace.css';
 
+//====TYPES====
+
+//media
 type MediaItem = {
     id: string;
     media_type: 'image' | 'document';
@@ -14,6 +17,7 @@ type MediaItem = {
     size_bytes: number;
 };
 
+//pin
 type Pin = {
     id: string;
     item_type: 'media' | 'note';
@@ -24,26 +28,6 @@ type Pin = {
     placed: boolean;
     width: number;
     height: number;
-};
-
-//keeps a min/max for the board
-const clamp = (value:number, min:number, max:number) =>
-    Math.min(Math.max(value, min), max);
-
-const MIN_PIN_WIDTH = 120;
-const MIN_PIN_HEIGHT = 80;
-
-const DEFAULT_PIN_WIDTH = 185;
-const DEFAULT_PIN_HEIGHT = 130;
-
-const extractErrorMsg = (data: unknown, fallback: string): string => {
-    if(
-        data !== null && typeof data === "object" &&
-        "detail" in data && typeof (data as { detail: unknown }).detail === "string"
-    ) {
-        return (data as { detail: string }).detail;
-    }
-    return fallback;
 };
 
 //resizing
@@ -59,56 +43,97 @@ type ResizeStart = {
 type Point = { x: number; y: number };
 type Stroke = { id: string; points: Point[] };
 
+// each quick note has an id from the database as well as its saved text
+type QuickNote = {
+    id: number;
+    text: string;
+};
+
+//=======CONSTANTS AND HELPERS========
+
+const MIN_PIN_WIDTH = 120;
+const MIN_PIN_HEIGHT = 80;
+
+const DEFAULT_PIN_WIDTH = 185;
+const DEFAULT_PIN_HEIGHT = 130;
+
+//keeps apin positions and demensions within bounds
+const clamp = (value:number, min:number, max:number) =>
+    Math.min(Math.max(value, min), max);
+
+
+const extractErrorMsg = (data: unknown, fallback: string): string => {
+    if(
+        data !== null && typeof data === "object" &&
+        "detail" in data && typeof (data as { detail: unknown }).detail === "string"
+    ) {
+        return (data as { detail: string }).detail;
+    }
+    return fallback;
+};
+
+//=====WORKSPACE COMPONENT======
 export function Workspace() {
 
+    //routing and auth
     const { workspaceId } = useParams<{ workspaceId: string}>();
     const navigate = useNavigate();
     const { token } = useAuth();
 
+    //workspace state
     const [workspaceName, setWorkspaceName] = useState("Workspace");
     const [workspaceLoading, setWorkspaceLoading] = useState(true);
     const [workspaceError, setWorkspaceError] = useState<string|null>(null);
 
-    // text in the side menu note editor
-    const [noteText, setNoteText] = useState('');
-    //different menu bools
+    //side menu state
     const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
 
-    //pins on the board vs menu, dragging process, board handle
+    //======PIN STATE=========
+    //stores pins in the available pins menu
     const [pins, setPins] = useState<Pin[]> ([]);
+    const[selectedPinId, setSelectedPinId] = useState<string | null>(null);
+    const[activeTool, setactiveTool] = useState<Tool>(null);
     const boardRef = useRef<HTMLDivElement>(null);
 
-    const boardPins = pins.filter((pin) => pin.placed);
-    const menuPins = pins.filter((pin) => !pin.placed);
-
-
-    //adding a pin via menu
+    //adding/editing a pin
     const [newPinType, setNewPinType] = useState<'note' | 'media'>('note');
     const [newPinMediaId, setNewPinMediaId] = useState('');
     const [newPinNote, setNewPinNote] = useState('');
-
-    //actual adding of pin/opening menu
-    const canAddPin = newPinType === 'note' ? newPinNote.trim() !== '' : newPinMediaId !== '';
     const [isAddPinOpen, setIsAddPinOpen] = useState(false);
-
-    //selecting a pin
-    const[selectedPinId, setSelectedPinId] = useState<string | null>(null);
-    const[activeTool, setactiveTool] = useState<Tool>(null);
-
-    //extracting text
-    const [isExtracting, setIsExtracting] = useState(false);
-
-    //editing
     const [isEditingPin, setIsEditingPin] = useState(false);
 
     //sizing pins
     const [resizingPinId, setResizingPinId] = useState<string|null>(null);
     const resizeStartRef = useRef<ResizeStart | null>(null);
 
-    //drawing
+    //=======MEDIA STATE=========
+    const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+    const [isUploading, setIsUploading] = useState<boolean>(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const [mediaLoading, setMediaLoading] = useState<boolean>(false);
+    const [mediaError, setMediaError] = useState<string | null>(null);
+
+    //=======QUICKNOTES STATE==========
+    const [quickNotes, setQuickNotes] = useState<QuickNote[]>([]);
+    const [quickNotesLoading, setQuickNotesLoading] = useState<boolean>(false);
+    const [quickNotesError, setQuickNotesError] = useState<string | null>(null);
+
+    //======DRAWING STATE=========
     const [strokes, setStrokes] = useState<Stroke[]>([]); //finished lines
     const [currentStroke, setCurrentStroke] =useState<Point[] | null> (null); //currently drawn line
     
+    //=======OCR STATE===========
+    const [isExtracting, setIsExtracting] = useState(false);
+
+    const boardPins = pins.filter((pin) => pin.placed);
+    const menuPins = pins.filter((pin) => !pin.placed);
+    const canAddPin = newPinType === 'note' ? newPinNote.trim() !== '' : newPinMediaId !== '';
+    const allStrokes: Stroke[] = currentStroke
+        ? [...strokes, {id: 'current', points: currentStroke}]
+        : strokes; 
+
+    //========LOADING EFFECTS=========
+    //loads workspace name, pins, and saved drawings
     useEffect(() => {
         if (!workspaceId){
             navigate("/"); // redirect back to the home page
@@ -150,17 +175,6 @@ export function Workspace() {
         loadWorkspace();
     }, [workspaceId, token, navigate]);
 
-    // each quick note has an id from the database as well as its saved text
-    type QuickNote = {
-        id: number;
-        text: string;
-    };
-
-    // create state variable storing an array of quick notes
-    const [quickNotes, setQuickNotes] = useState<QuickNote[]>([]);
-    const [quickNotesLoading, setQuickNotesLoading] = useState<boolean>(false);
-    const [quickNotesError, setQuickNotesError] = useState<string | null>(null);
-
     // load saved quick notes when workspace first opens
     useEffect(() => {
         if(!workspaceId || !token) return;
@@ -186,12 +200,6 @@ export function Workspace() {
         fetchQuickNotes();
     }, [workspaceId, token]);
 
-    const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
-    const [isUploading, setIsUploading] = useState<boolean>(false);
-    const [uploadError, setUploadError] = useState<string | null>(null);
-    const [mediaLoading, setMediaLoading] = useState<boolean>(false);
-    const [mediaError, setMediaError] = useState<string | null>(null);
-
     useEffect(() => {
         const fetchMedia = async() => {
             setMediaLoading(true); //to display loading
@@ -211,6 +219,9 @@ export function Workspace() {
         };
         fetchMedia();
     }, []);//this runs it once when the page appears
+
+
+    //======QUICK NOTES ACTIONS==========
 
     // creates a blank quick note and adds it to the array
     const addQuickNote = async () => {
@@ -267,6 +278,7 @@ export function Workspace() {
         }
     };
 
+    //==========PIN CONTENT RENDERING==========
     //shows the tiny previews of the pin within the tray
     const renderPinContent = (pin: Pin, showDoc: boolean) => {
         if (pin.item_type === 'note') {
@@ -340,7 +352,8 @@ export function Workspace() {
         );
     };
 
-    //open and close pin menu
+    //========PIN CREATION, MEDIA UPLOAD, EDITING========
+    //resets form and opens a blank pin window
     const openAddPin = () => {
         setIsEditingPin(false);
         setSelectedPinId(null);
@@ -353,6 +366,7 @@ export function Workspace() {
         setIsAddPinOpen(true);
     };
 
+    //closes pin window and clears the form info
     const closePinMenu = () => {
         setIsAddPinOpen(false);
         setIsEditingPin(false);
@@ -397,17 +411,16 @@ export function Workspace() {
         } catch {
             setWorkspaceError("Error: Failed to create pin. Please try again.");
         }
-    };
+        };
 
-        //media
-    const handleMediaChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+        //uploads a selected file and adds it to the media list
+        const handleMediaChosen = async (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
         setIsUploading(true);
         setUploadError(null);
 
-        //
         const formData = new FormData();
         formData.append('file', file);
 
@@ -507,7 +520,9 @@ export function Workspace() {
         }
     };
 
-    //goal: run ocr on image pin, also create a new note pin with extracted text
+    //======OCR AND PIN TOOL ACTIONS========
+
+    //runs ocr on image pin, also create a new note pin with extracted text
     const handleExtractText = async (pin: Pin) => {
         if(!workspaceId || !token || isExtracting) return;
         if (pin.item_type !== 'media' || !pin.media_id){
@@ -570,7 +585,7 @@ export function Workspace() {
         }
     };
 
-    //determines whether to edit or delete after clicking and the logic that follows each
+    //determines what tool is active and what action to use
     const handlePinClick = (pinId: string) => {
         const pin = pins.find((item) => item.id === pinId)
 
@@ -599,6 +614,7 @@ export function Workspace() {
         }
     };
 
+    //=========PIN DRAG AND DROP===========
     //pin is dragged pt 1
     const handleDragStart=(event: ReactDragEvent<HTMLDivElement>, pinId: string) => {
         const target = event.target;
@@ -685,6 +701,7 @@ export function Workspace() {
         persistPinLayout(pinId, { placed: false });
     };
 
+    //=============PIN RESIZING===============
     //begin resizing pin
     const handleResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>, pin: Pin) => {
         event.preventDefault();
@@ -768,6 +785,7 @@ export function Workspace() {
         }
     };
 
+    //===========DRAWING AND ERASING=========
     //takes mouse position and converts it intoa position on the board
     const getBoardPoint = (event: ReactPointerEvent<SVGSVGElement>): Point | null => {
         if(!boardRef.current) return null;
@@ -843,10 +861,8 @@ export function Workspace() {
         }
     };
 
-    const allStrokes: Stroke[] = currentStroke
-        ? [...strokes, {id: 'current', points: currentStroke}]
-        : strokes; 
 
+    //=========JSX=============
     return (
         <div className="workspace">
             <div 
@@ -1005,18 +1021,6 @@ export function Workspace() {
                                 })}
                             </div>
                         )}
-                        
-                        {/* note editor with live character count */}
-                        <h2>Note Editor</h2>
-                        <textarea
-                            value={noteText}
-                            onChange={(event) => setNoteText(event.target.value)}
-                            placeholder="Write your note here..."
-                            rows={6}
-                            cols={45}
-                            aria-label="Note text"
-                        />
-                        <p>Characters: {noteText.length}</p>
             
                         {/* Quick Notes panel goes here. */}
                         <section>
