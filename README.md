@@ -115,7 +115,7 @@ npm install
 npm install --prefix frontend
 ```
 
-<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice).
+<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice). if that does not work: `py -m pip install -r backend/requirements.txt` works. Also, if you have an error due to running scripts being disbaled, add .cmd to all npm commands. (ex: npm.cmd run dev)
 
 ### 5. Launching the app (backend + frontend simultaneously)
 
@@ -129,7 +129,8 @@ This runs both servers concurrently:
 - <b>Backend (FastAPI):</b> http://127.0.0.1:8000 (API docs at http://127.0.0.1:8000/docs)
 - <b>Frontend (Vite):</b> http://localhost:5173
 
-<b>Note:</b> If `uvicorn` is not on your system PATH, run these commands in two terminals instead:
+<b>Note:</b> If `uvicorn` is not on your system PATH, or there is still a network error when trying to register/login,
+run these commands in two terminals instead:
 - First terminal: run `python -m uvicorn backend.app.main:app --reload`
 - Second terminal: run `npm run dev --prefix frontend`
 
