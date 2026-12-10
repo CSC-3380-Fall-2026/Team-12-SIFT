@@ -1,17 +1,4 @@
---RENAME FOR ALL TABLES NOT JUST ANNOTATIONS
-
---annotations table
-CREATE TABLE IF NOT EXISTS annotations (
-    id SERIAL PRIMARY KEY,
-    user_id TEXT NOT NULL,
-    media_id TEXT NOT NULL,
-    text TEXT NOT NULL,
-    x DOUBLE PRECISION NOT NULL,
-    y DOUBLE PRECISION NOT NULL
-);
-
 --media table
---validations/testing needed for image vs texts
 CREATE TABLE IF NOT EXISTS media(
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(), --discuss if uuid or serial key
     media_type TEXT NOT NULL CHECK (media_type IN ('image', 'document')),
@@ -64,6 +51,7 @@ CREATE TABLE IF NOT EXISTS pins(
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+--drawing table
 CREATE TABLE IF NOT EXISTS strokes(
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,

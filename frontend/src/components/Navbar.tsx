@@ -4,6 +4,7 @@ import {useState} from "react";
 import profileIcon from '../assets/profile-icon.png'
 import sift_logo from "../assets/sift_logo.png";
 
+//display options for navbar
 type SiteNavBool = {
     showAuth?: boolean;
     showMyBoards?: boolean;
@@ -21,8 +22,11 @@ export function SiteNavbar({
     userName = "USER",
     onLogout,
 }: SiteNavBool) {
+
+    //tracks if dropdown is open for the profile
     const [isProfileOpen, setIsProfileOpen]= useState(false);
 
+    //====JSX====
     return(
         <nav className="site-navbar">
             <div className="site-navbar-left">

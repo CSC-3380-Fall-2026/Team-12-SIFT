@@ -9,6 +9,7 @@ type ToolbarProperties = {
     isExtracting: boolean;
 };
 
+//====JSX====
 export function WorkspaceToolbar(props: ToolbarProperties) {
     return(
         <section className="editing-toolbar" aria-label="Editing tools">

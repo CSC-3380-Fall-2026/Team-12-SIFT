@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { url, useAuth } from '../context/AuthContext';
 import './Login.css';
 
+//extract error message from API
 const extractErrorMsg = (data: unknown, fallback: string): string => {
     if(
         data !== null && typeof data === "object" &&
@@ -14,6 +15,7 @@ const extractErrorMsg = (data: unknown, fallback: string): string => {
 };
 
 export const Login = () => {
+    //form state
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string|null>(null);
@@ -23,7 +25,10 @@ export const Login = () => {
     const location = useLocation();
     const { login } = useAuth();
 
+    //checkif user registered
     const registeredNow = (location.state as { registered? : boolean } | null)?.registered === true;
+    
+    //submit login credentials
     const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
