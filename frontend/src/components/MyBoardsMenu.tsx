@@ -54,7 +54,6 @@ export function MyBoardsMenu() {
         }
     }
 
-    //====JSX====
     return (
         <div className="my-boards-menu">
             <button type="button" onClick={handleCreateBoard} disabled={isCreating}>

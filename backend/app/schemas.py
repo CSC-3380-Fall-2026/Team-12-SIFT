@@ -1,10 +1,4 @@
-#this is the fastapi/python model side, once postgresql is set up completely a sql file will handle 
-#actual database table creation and saving. more research needed on that end, but from my current research 
-#and understadning this should be an ok starting point to begin the database stuff in sql next week
-
-#restrict different types to be used in dif cases
 from typing import Literal
-#unique id gen (MORE RESEARCH NEEDED)
 from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
@@ -18,9 +12,8 @@ class Media(BaseModel):
     content_type: str
     size_bytes: int = Field(ge=0)
 
-#a class for pins consisting of media or a typed note to be added into a workspace 
-#with a location (x,y) on the board and id
-#text files are uploadable media, notes will be made and edited in site, therefore they r different
+#important that pins are placed on a board or in tray
+#uploaded files use id while text notes use content
 class Pin(BaseModel):
     id: UUID
     item_type: Literal["media", "note"]
@@ -32,10 +25,7 @@ class Pin(BaseModel):
     width: float = Field(default=185, gt=0)
     height: float = Field(default=130, gt=0)
 
-#this checks for correct info for different pin types, 
-#media cannot have note content and notes cant have media ids ()
-#this type of validation is a little lost on me so this may be wrong, might need updates 
-#and more implementations for other checks elsewhere but i want to start with this
+#this forces media pins to have only an id and for note pins to only have nonempty content
     @model_validator(mode="after")
     def check_item_type(self):
         if self.item_type == "media":
