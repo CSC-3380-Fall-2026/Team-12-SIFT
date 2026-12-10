@@ -100,8 +100,7 @@ Copy-Item .env.example .env
 
 Open `.env` and fill in three required values:
 - `POSTGRES_PASSWORD` -- your local PostgreSQL password for the `postgres` user
-- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey). If signing up is taking too long,
-  `helloworld` should work as a temporary and limited usage testing key.
+- `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey) (check your Spam/Junk folder for the confirmation email; if it is delayed, OCR.space's rate-limited public demo key `helloworld` can be used for quick testing, and all other features work without it)
 - `JWT_SECRET_KEY` -- this can be any random secret string for signing auth tokens
 
 <b>Note:</b> You can leave `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `JWT_EXPIRE_MINUTES` at their default values unless your local PostgreSQL setup uses different values.
@@ -116,7 +115,7 @@ npm install
 npm install --prefix frontend
 ```
 
-<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice). if that does not work: `py -m pip install -r backend/requirements.txt` works. Also, if you have an error due to running scripts being disbaled, add .cmd to all npm commands. (ex: npm.cmd run dev)
+<b>Note:</b> If macOS/Linux gives an `externally-managed-environment` error on `pip install`, create and activate a virtual environment first with `python3 -m venv .venv && source .venv/bin/activate`, then run `pip install -r backend/requirements.txt`. (If `python` is not found, `python3` will suffice. If that also somehow does not work, `py -m pip install -r backend/requirements.txt`). Also, if `npm` fails because running scripts is disabled, use `npm.cmd` instead (e.g., `npm.cmd install`, `npm.cmd run dev`) or run the commands in Git Bash / Command Prompt.
 
 ### 5. Launching the app (backend + frontend simultaneously)
 
