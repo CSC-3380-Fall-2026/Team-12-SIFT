@@ -98,7 +98,7 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Open `.env` and fill in three required values:
+Open `.env` (with `code .env` in vscode) and fill in three required values:
 - `POSTGRES_PASSWORD` -- your local PostgreSQL password for the `postgres` user
 - `OCR_SPACE_API_KEY` -- your free API key from [here](https://ocr.space/ocrapi/freekey). If signing up is taking too long,
   `helloworld` should work as a temporary and limited usage testing key.
